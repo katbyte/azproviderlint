@@ -1,3 +1,7 @@
+## Unreleased
+
+- add rule `AZN007`: properties checked as a resource ID whose name does not end in `_id` ([#169](https://github.com/katbyte/azproviderlint/pull/169))
+
 ## v0.19.0 (2026-11-30)
 
 - `AZR014`: the fix no longer leaves an unused variable behind, moving a read it no longer needs into the `if`, and takes out the `fmt` import when it removes the last use of it ([#143](https://github.com/katbyte/azproviderlint/pull/143), [#144](https://github.com/katbyte/azproviderlint/pull/144))
