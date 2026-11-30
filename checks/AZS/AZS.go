@@ -27,6 +27,7 @@ import (
 	AZS024 "github.com/katbyte/azproviderlint/checks/AZS/AZS024_string_missing_validation"
 	AZS025 "github.com/katbyte/azproviderlint/checks/AZS/AZS025_number_missing_validation"
 	AZS029 "github.com/katbyte/azproviderlint/checks/AZS/AZS029_write_only_property_wiring"
+	AZS033 "github.com/katbyte/azproviderlint/checks/AZS/AZS033_list_missing_max_items"
 )
 
 // Checks contains all AZS (schema & typed SDK model) analyzers.
@@ -54,4 +55,5 @@ var Checks = []*analysis.Analyzer{
 	AZS024.Analyzer,
 	AZS025.Analyzer,
 	AZS029.Analyzer,
+	AZS033.Analyzer,
 }
