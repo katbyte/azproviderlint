@@ -145,7 +145,9 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 
 ### AZN - Naming Conventions
 
-No rules yet. Reserved for property naming rules, such as percentages using a `_percentage` suffix rather than `_in_percent`.
+| Rule | Description |
+|------|-------------|
+| [AZN005](checks/AZN/AZN005_abbreviated_property_name) | property names must not use an abbreviation from the list you supply |
 
 ### AZV - Validation
 
