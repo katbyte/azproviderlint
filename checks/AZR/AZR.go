@@ -19,6 +19,7 @@ import (
 	AZR014 "github.com/katbyte/azproviderlint/checks/AZR/AZR014_id_parser_error_wrapped"
 	AZR015 "github.com/katbyte/azproviderlint/checks/AZR/AZR015_create_callback_missing_identity"
 	AZR016 "github.com/katbyte/azproviderlint/checks/AZR/AZR016_update_returns_after_one_change"
+	AZR020 "github.com/katbyte/azproviderlint/checks/AZR/AZR020_property_not_set_in_read"
 )
 
 // Checks contains all AZR (resource implementation) analyzers.
@@ -38,4 +39,5 @@ var Checks = []*analysis.Analyzer{
 	AZR014.Analyzer,
 	AZR015.Analyzer,
 	AZR016.Analyzer,
+	AZR020.Analyzer,
 }
