@@ -1,0 +1,43 @@
+# AZR017 - a long-running SDK call must use its ThenPoll form when it has one
+
+AZR017 reports a call to an SDK operation that has a `ThenPoll` form and is made without it.
+
+The plain call returns once the API has accepted the request. The provider then carries on, and reports success, before the work is done.
+
+## Flagged Code
+
+```go
+if _, err := client.CreateOrUpdate(ctx, id, payload); err != nil {
+	return fmt.Errorf("creating %s: %+v", id, err)
+}
+```
+
+```text
+CreateOrUpdate returns before the operation is done - use CreateOrUpdateThenPoll, which waits for it
+```
+
+## Passing Code
+
+```go
+if err := client.CreateOrUpdateThenPoll(ctx, id, payload); err != nil {
+	return fmt.Errorf("creating %s: %+v", id, err)
+}
+```
+
+## What is checked
+
+Every method call outside test files. A call to `X` is reported when what it is called on also has a method named `XThenPoll`, which is how the SDK marks an operation that takes time.
+
+An operation with no `ThenPoll` form is done when it returns, and is not reported.
+
+A call whose result is polled by hand is reported too. Where that is needed, for example to act between the request and the wait, ignore the report and say why.
+
+## Fix
+
+None is offered. The two forms hand back different things, so the code around the call changes with it.
+
+## Ignoring Reports
+
+Put `//azignore:AZR017 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
+
+Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
