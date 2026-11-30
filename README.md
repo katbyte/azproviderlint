@@ -119,6 +119,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZS024](checks/AZS/AZS024_string_missing_validation) | string properties must be validated |
 | [AZS025](checks/AZS/AZS025_number_missing_validation) | number properties must be validated |
 | [AZS029](checks/AZS/AZS029_write_only_property_wiring) | a write-only property must be tied to its version and to the property it stands in for |
+| [AZS034](checks/AZS/AZS034_property_accepts_none_value) | a property must not accept None, Off or Default as a value |
 
 ### AZC - Clients & SDK Usage
 
