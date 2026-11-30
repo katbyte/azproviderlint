@@ -22,14 +22,14 @@ func TestAZG014(t *testing.T) {
 		}
 	}
 
-	// every rule is in force at once: one for a few folders, one that allows a package of shared test code, one that checks tests too, and one
+	// every rule is in force at once: one for a few folders, one that allows a package of shared test code, one that checks tests as a rule does unless told not to, and one
 	// that takes in a whole tree and allows the few packages named
 	provider := "github.com/hashicorp/terraform-provider-azurerm/internal/"
 	for _, rule := range []string{
-		`{"within": ["` + provider + `services/...", "` + provider + `sdk/...", "` + provider + `preflight/..."], "package": ["` + provider + `clients"]}`,
-		`{"within": ["example.com/mod/light/..."], "package": ["example.com/mod/heavy"], "allow": ["example.com/mod/light/fixtures"]}`,
+		`{"within": ["` + provider + `services/...", "` + provider + `sdk/...", "` + provider + `preflight/..."], "package": ["` + provider + `clients"], "tests": false}`,
+		`{"within": ["example.com/mod/light/..."], "package": ["example.com/mod/heavy"], "allow": ["example.com/mod/light/fixtures"], "tests": false}`,
 		`{"within": ["example.com/mod/light/e"], "package": ["example.com/mod/heavy", "example.com/mod/heavier"]}`,
-		`{"within": ["example.com/withtests/light/..."], "package": ["example.com/withtests/heavy"], "allow": ["example.com/withtests/light/testhelpers"], "tests": true}`,
+		`{"within": ["example.com/withtests/light/..."], "package": ["example.com/withtests/heavy"], "allow": ["example.com/withtests/light/testhelpers"]}`,
 		`{"within": ["example.com/allow/..."], "package": ["example.com/allow/heavy"], "allow": ["example.com/allow", "example.com/allow/glue", "example.com/allow/cmd/..."]}`,
 	} {
 		if err := Analyzer.Flags.Set("rule", rule); err != nil {

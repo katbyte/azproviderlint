@@ -51,12 +51,13 @@ In any package of the module that is not in `allow`:
 Not reported:
 
 - a package under the one named, such as `internal/clients/account`, unless the rule names it with `/...`
-- test files and `_test` packages, unless the rule sets `tests`; what a test imports never counts against the package it tests
+- test files and `_test` packages, when the rule sets `tests: false`
+- a package for what only its tests import, which never counts against it
 - an import of another package of the module that gets there and is not allowed to: that package is reported where it goes wrong, so one cause gives one report
 
 A path is shown from `internal/` on when it has one.
 
-Shared test code that needs the package goes in a package of its own, named in `allow`. Tests may then import it, as a test's imports are not checked, and anything else that imports it is reported.
+Where tests need the package, set `tests: false`. Shared test code that needs it then goes in a package of its own, named in `allow`: tests may import it, and anything else that imports it is reported.
 
 ## No fix
 
@@ -71,7 +72,7 @@ AZG014 only reports. Take what the code needs from a package it may import, or m
 | `package` | yes | the packages |
 | `allow` | no | the packages that may import them |
 | `within` | no | the packages held to the rule; the whole module unless given |
-| `tests` | no | true also checks the imports of test files and `_test` packages |
+| `tests` | no | false leaves the imports of test files and `_test` packages alone |
 
 ```yaml
 linters:
@@ -88,6 +89,7 @@ linters:
                   - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/tools/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
+                tests: false
 ```
 
 On the CLI each rule is JSON, and `-AZG014.rule` is repeated for each:

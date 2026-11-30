@@ -28,7 +28,7 @@ var Analyzer = &analysis.Analyzer{
 
 // ban is one thing the settings ask for: each Type, written as its package's import path, a dot and its name, may be used only by the packages
 // in Allow and the one that declares it. An Allow path ending in /... takes in everything under it. Instead is what to say to use in the
-// type's place, and Tests has test files checked too.
+// type's place, and Tests is whether test files are checked, which they are unless it says not.
 type ban struct {
 	Type    []string `json:"type"`
 	Allow   []string `json:"allow"`
@@ -41,8 +41,8 @@ var bans []ban
 
 func init() {
 	Analyzer.Flags.Init("AZG015", flag.ContinueOnError)
-	Analyzer.Flags.Func("rule", `a type and who may use it, as JSON: {"type": [import/path.Name], "allow": [packages that may use them, a path ending in /... taking in everything under it], "instead": "what to use in its place", "tests": true to check tests too}; repeat for each`, func(value string) error {
-		var b ban
+	Analyzer.Flags.Func("rule", `a type and who may use it, as JSON: {"type": [import/path.Name], "allow": [packages that may use them, a path ending in /... taking in everything under it], "instead": "what to use in its place", "tests": false to leave tests alone}; repeat for each`, func(value string) error {
+		b := ban{Tests: true}
 		decoder := json.NewDecoder(bytes.NewReader([]byte(value)))
 		decoder.DisallowUnknownFields()
 		if err := decoder.Decode(&b); err != nil {
