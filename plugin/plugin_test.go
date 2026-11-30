@@ -173,7 +173,7 @@ func TestBuildAnalyzersRuleFlagLists(t *testing.T) {
 	}
 
 	// an entry with keys of its own reaches the flag whole
-	if _, err := buildAnalyzers(t, map[string]any{"AZG014": map[string]any{"rule": []any{map[string]any{"package": []string{"example.com/b"}, "allow": []string{"example.com/a/..."}, "test-only": []string{"testhelpers"}}}}}); err != nil {
+	if _, err := buildAnalyzers(t, map[string]any{"AZG014": map[string]any{"rule": []any{map[string]any{"package": []string{"example.com/b"}, "allow": []string{"example.com/a/..."}, "tests": true}}}}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := buildAnalyzers(t, map[string]any{"AZG014": map[string]any{"rule": []any{map[string]any{"allow": []string{"example.com/a"}}}}}); err == nil {

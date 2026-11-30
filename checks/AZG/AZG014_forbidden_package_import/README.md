@@ -30,18 +30,6 @@ import "github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/test
 this package must not reach internal/clients, and this import does: internal/acceptance/testclient -> internal/clients
 ```
 
-With `test-only: [testhelpers]`, shared test code imported by code that is not a test is reported as well:
-
-```go
-package helpers
-
-import "github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers"
-```
-
-```text
-internal/services/containers/testhelpers is for tests only, and this is not a test file
-```
-
 ## Passing Code
 
 ```go
@@ -59,20 +47,20 @@ In any package of the module that is not in `allow`:
 
 - an import of a `package` itself
 - an import of a package that gets to it and is allowed to, or belongs to another module, however many packages lie between
-- an import of a package named in `test-only`, whether or not it gets there
 
 Not reported:
 
 - a package under the one named, such as `internal/clients/account`, unless the rule names it with `/...`
-- anything a package named in `test-only` imports
 - test files and `_test` packages, unless the rule sets `tests`; what a test imports never counts against the package it tests
 - an import of another package of the module that gets there and is not allowed to: that package is reported where it goes wrong, so one cause gives one report
 
 A path is shown from `internal/` on when it has one.
 
+Shared test code that needs the package goes in a package of its own, named in `allow`. Tests may then import it, as a test's imports are not checked, and anything else that imports it is reported.
+
 ## No fix
 
-AZG014 only reports. Take what the code needs from a package it may import, or move code only tests use into a package named in `test-only`.
+AZG014 only reports. Take what the code needs from a package it may import, or move code only tests use into a package named in `allow`.
 
 ## Options
 
@@ -83,7 +71,6 @@ AZG014 only reports. Take what the code needs from a package it may import, or m
 | `package` | yes | the packages |
 | `allow` | no | the packages that may import them |
 | `within` | no | the packages held to the rule; the whole module unless given |
-| `test-only` | no | names of packages only tests may import, such as `testhelpers`, matched on the last part of the path; such a package may import anything |
 | `tests` | no | true also checks the imports of test files and `_test` packages |
 
 ```yaml
@@ -100,7 +87,7 @@ linters:
                   - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/tools/...
-                test-only: [testhelpers]
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
 ```
 
 On the CLI each rule is JSON, and `-AZG014.rule` is repeated for each:

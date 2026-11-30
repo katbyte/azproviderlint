@@ -7,7 +7,6 @@ import (
 	"errors"
 	"flag"
 	"maps"
-	"path"
 	"slices"
 	"strings"
 
@@ -27,14 +26,13 @@ var Analyzer = &analysis.Analyzer{
 }
 
 // line is one thing the settings ask for: only the packages in Allow may get to a Package. Within is the packages held to that, which is the
-// module being checked unless it says otherwise. TestOnly names the packages of shared test code, which may get there and which only a test may
-// import, and Tests has a test's imports checked too. All but TestOnly hold import paths, where one ending in /... takes in everything under it.
+// module being checked unless it says otherwise, and Tests has a test's imports checked too. Each list holds import paths, where one ending in
+// /... takes in everything under it.
 type line struct {
-	Within   []string `json:"within"`
-	Package  []string `json:"package"`
-	Allow    []string `json:"allow"`
-	TestOnly []string `json:"test-only"`
-	Tests    bool     `json:"tests"`
+	Within  []string `json:"within"`
+	Package []string `json:"package"`
+	Allow   []string `json:"allow"`
+	Tests   bool     `json:"tests"`
 }
 
 // lines is every line the settings draw. With none, nothing is checked.
@@ -42,7 +40,7 @@ var lines []line
 
 func init() {
 	Analyzer.Flags.Init("AZG014", flag.ContinueOnError)
-	Analyzer.Flags.Func("rule", `a package and who may import it, as JSON: {"package": [packages], "allow": [packages that may import them], "within": [packages checked, the whole module unless given], "test-only": [names of packages only tests may import], "tests": true to check tests too}; a path ending in /... takes in everything under it; repeat for each`, func(value string) error {
+	Analyzer.Flags.Func("rule", `a package and who may import it, as JSON: {"package": [packages], "allow": [packages that may import them], "within": [packages checked, the whole module unless given], "tests": true to check tests too}; a path ending in /... takes in everything under it; repeat for each`, func(value string) error {
 		var l line
 		decoder := json.NewDecoder(bytes.NewReader([]byte(value)))
 		decoder.DisallowUnknownFields()
@@ -50,10 +48,8 @@ func init() {
 			return err
 		}
 
-		// a name is the last part of an import path, so has no slash
-		bad := func(value string) bool { return value == "" || strings.HasSuffix(value, "/") }
-		if len(l.Package) == 0 || slices.ContainsFunc(slices.Concat(l.Within, l.Package, l.Allow, l.TestOnly), bad) || slices.ContainsFunc(l.TestOnly, func(name string) bool { return strings.Contains(name, "/") }) {
-			return errors.New("a rule needs package, and it, allow and within are lists of import paths with no slash on the end; test-only takes package names with no slash in them")
+		if len(l.Package) == 0 || slices.ContainsFunc(slices.Concat(l.Within, l.Package, l.Allow), func(path string) bool { return path == "" || strings.HasSuffix(path, "/") }) {
+			return errors.New("a rule needs package, and it, allow and within are lists of import paths with no slash on the end")
 		}
 		lines = append(lines, l)
 
@@ -137,16 +133,7 @@ func run(pass *analysis.Pass) (any, error) {
 			}
 
 			for _, l := range lines {
-				// shared test code may import what a test may
-				if !checked(here, l) || slices.Contains(l.TestOnly, path.Base(here)) || (test && !l.Tests) {
-					continue
-				}
-
-				if slices.Contains(l.TestOnly, path.Base(imported)) {
-					if !test {
-						report(short(imported) + " is for tests only, and this is not a test file")
-					}
-
+				if !checked(here, l) || (test && !l.Tests) {
 					continue
 				}
 

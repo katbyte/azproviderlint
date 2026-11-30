@@ -5,7 +5,7 @@ import (
 	"example.com/mod/other"
 )
 
-// the settings name this as shared test code, which may get there by any way
+// shared test code, which the settings allow, so it may get there by any way
 var (
 	_ heavy.Thing
 	_ = other.Shared
