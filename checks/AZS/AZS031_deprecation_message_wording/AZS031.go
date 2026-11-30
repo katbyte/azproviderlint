@@ -28,7 +28,7 @@ var Analyzer = &analysis.Analyzer{
 var (
 	// agreed is the wording azurerm's guides give, used when no pattern is set: the property or "This property", that it has been deprecated or
 	// renamed and in favour of what, and the major version that removes it.
-	agreed = regexp.MustCompile("^(?:`[^`]+`|[Tt]his property) has been (?:deprecated(?: in favour of `[^`]+`(?:(?:,| and|, and) `[^`]+`)*)?|renamed to `[^`]+`) and will be removed in v\\d+\\.0 of the (?:AzureRM )?[Pp]rovider")
+	agreed = regexp.MustCompile("^(?:`[^`]+`|[Tt]his property) has been (?:deprecated(?: in favour of `[^`]+`(?:(?:,| and|, and) `[^`]+`)*)?|renamed to `[^`]+`) and will be removed in v\\d+\\.0 of the (?:AzureRM )?(?i:provider)")
 
 	// leading is the property a message starts by naming.
 	leading = regexp.MustCompile("^`([^`]+)`")
