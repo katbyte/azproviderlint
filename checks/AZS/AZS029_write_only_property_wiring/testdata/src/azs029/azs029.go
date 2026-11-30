@@ -212,3 +212,87 @@ func optional() *pluginsdk.Schema {
 		Optional: true,
 	}
 }
+
+// the property a write-only one stands in for has to be able to give way to it
+func twin() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
+		"password": { // want `"password" is ForceNew, so moving to "password_wo" would replace the resource - remove ForceNew` `"password" is Computed, so moving to "password_wo" would leave its old value in state - remove Computed`
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			Computed:      true,
+			ForceNew:      true,
+			Sensitive:     true,
+			ConflictsWith: []string{"password_wo"},
+		},
+
+		"password_wo": {
+			Type:          pluginsdk.TypeString,
+			Optional:      true,
+			WriteOnly:     true,
+			RequiredWith:  []string{"password_wo_version"},
+			ConflictsWith: []string{"password"},
+		},
+
+		"password_wo_version": {
+			Type:         pluginsdk.TypeInt,
+			Optional:     true,
+			RequiredWith: []string{"password_wo"},
+			ValidateFunc: validation.IntAtLeast(1),
+		},
+
+		// with no write-only one beside it, a property may be either
+		"name": {
+			Type:     pluginsdk.TypeString,
+			Optional: true,
+			Computed: true,
+			ForceNew: true,
+		},
+	}
+}
+
+func blocks() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
+		"rule": {
+			Type:     pluginsdk.TypeSet,
+			Optional: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"key_wo": { // want `write-only property "key_wo" is inside a set, which Terraform does not allow - make the block a list`
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						WriteOnly:    true,
+						RequiredWith: []string{"rule.0.key_wo_version"},
+					},
+
+					"key_wo_version": {
+						Type:         pluginsdk.TypeInt,
+						Required:     true,
+						ValidateFunc: validation.IntAtLeast(1),
+					},
+				},
+			},
+		},
+
+		// a list keeps its blocks in order, so they can be told apart
+		"setting": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"key_wo": {
+						Type:         pluginsdk.TypeString,
+						Required:     true,
+						WriteOnly:    true,
+						RequiredWith: []string{"setting.0.key_wo_version"},
+					},
+
+					"key_wo_version": {
+						Type:         pluginsdk.TypeInt,
+						Required:     true,
+						ValidateFunc: validation.IntAtLeast(1),
+					},
+				},
+			},
+		},
+	}
+}

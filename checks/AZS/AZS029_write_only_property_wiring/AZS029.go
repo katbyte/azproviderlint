@@ -31,15 +31,32 @@ func run(pass *analysis.Pass) (any, error) {
 		return nil, nil
 	}
 
-	insp.Preorder([]ast.Node{(*ast.CompositeLit)(nil)}, func(n ast.Node) {
+	insp.WithStack([]ast.Node{(*ast.CompositeLit)(nil)}, func(n ast.Node, push bool, stack []ast.Node) bool {
 		lit, isLit := n.(*ast.CompositeLit)
-		if !isLit || pass.TypesInfo.TypeOf(lit) == nil {
-			return
+		if !push || !isLit || pass.TypesInfo.TypeOf(lit) == nil {
+			return true
 		}
 
 		// the properties written out in one map of them, by name
 		if _, isMap := pass.TypesInfo.TypeOf(lit).Underlying().(*types.Map); !isMap {
-			return
+			return true
+		}
+
+		// whether they are the properties of a set's blocks, at any depth
+		inSet := false
+		for _, outer := range stack[:len(stack)-1] {
+			block, isBlock := outer.(*ast.CompositeLit)
+			if !isBlock || !tf.IsSchemaHelperType(pass, block, "Schema") {
+				continue
+			}
+
+			for _, elt := range block.Elts {
+				if kv, isPair := elt.(*ast.KeyValueExpr); isPair {
+					if field, isName := kv.Key.(*ast.Ident); isName && field.Name == "Type" && strings.HasSuffix(types.ExprString(kv.Value), "TypeSet") {
+						inSet = true
+					}
+				}
+			}
 		}
 
 		var order []string
@@ -87,10 +104,10 @@ func run(pass *analysis.Pass) (any, error) {
 			properties[constant.StringVal(name.Value)] = fields
 		}
 
-		// is reports whether a property is Required, Optional or WriteOnly
+		// is reports whether a property is Required, Optional, Computed or WriteOnly
 		is := func(name, field string) bool {
 			if schema, isGiven := given[name]; isGiven {
-				return map[string]bool{"Required": schema.Required, "Optional": schema.Optional, "WriteOnly": schema.WriteOnly}[field]
+				return map[string]bool{"Required": schema.Required, "Optional": schema.Optional, "Computed": schema.Computed, "WriteOnly": schema.WriteOnly}[field]
 			}
 
 			return astx.IsTrueConstant(pass, properties[name][field])
@@ -127,6 +144,11 @@ func run(pass *analysis.Pass) (any, error) {
 		for _, name := range order {
 			if !is(name, "WriteOnly") {
 				continue
+			}
+
+			// a set tells its blocks apart by their values, and a write-only value is never there to tell by
+			if inSet {
+				pass.Reportf(keys[name].Pos(), "write-only property %q is inside a set, which Terraform does not allow - make the block a list", name)
 			}
 
 			version := name + "_version"
@@ -166,7 +188,18 @@ func run(pass *analysis.Pass) (any, error) {
 			if !names(name, stored, "ConflictsWith", "ExactlyOneOf") {
 				pass.Reportf(keys[name].Pos(), "%q and %q can both be set - add ConflictsWith: []string{%q}", name, stored, stored)
 			}
+
+			// a user moves to the write-only one by taking this one out of the config, which has to be a change in place that leaves nothing behind
+			if astx.IsTrueConstant(pass, properties[stored]["ForceNew"]) {
+				pass.Reportf(keys[stored].Pos(), "%q is ForceNew, so moving to %q would replace the resource - remove ForceNew", stored, name)
+			}
+
+			if is(stored, "Computed") {
+				pass.Reportf(keys[stored].Pos(), "%q is Computed, so moving to %q would leave its old value in state - remove Computed", stored, name)
+			}
 		}
+
+		return true
 	})
 
 	return nil, nil

@@ -67,6 +67,8 @@ For each plugin SDK property with `WriteOnly: true` in a map of properties, writ
 - each names the other in `RequiredWith`, unless the other is `Required` and so always set
 - the version is checked with `validation.IntAtLeast(1)`, or `IntBetween` starting at 1
 - when the name ends in `_wo` and the property without that ending can be set, each names the other in `ConflictsWith` or `ExactlyOneOf`
+- that property is not `ForceNew` or `Computed`: a user moves to the write-only one by taking it out of the config, which must not replace the resource or leave the old value in state
+- it is not in a block of a set, at any depth, which Terraform does not allow
 
 A name in those lists can be the whole path to a property in a block, such as `secret.0.value_wo`. A list that is not written out in place, or is in a function, is taken to name what it should.
 

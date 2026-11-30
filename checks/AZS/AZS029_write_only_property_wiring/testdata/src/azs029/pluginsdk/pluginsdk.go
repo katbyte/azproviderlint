@@ -13,4 +13,5 @@ const (
 	TypeInt    = schema.TypeInt
 	TypeString = schema.TypeString
 	TypeList   = schema.TypeList
+	TypeSet    = schema.TypeSet
 )
