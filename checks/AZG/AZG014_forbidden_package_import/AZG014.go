@@ -1,4 +1,4 @@
-// Package AZG014 defines an analyzer that reports a package importing one that is forbidden, directly or through another package.
+// Package AZG014 defines an analyzer that reports a package importing one it is not allowed to, directly or through another package.
 package AZG014
 
 import (
@@ -7,30 +7,32 @@ import (
 	"errors"
 	"flag"
 	"maps"
-	"path"
 	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
+
+	"github.com/katbyte/azproviderlint/lib/pkgpath"
 )
 
-// Analyzer checks the lines the settings draw between packages, such as a provider's services never pulling in the package that holds every
-// service's client. One import of it, however far down, is enough to cross the line, which a search for the import does not find.
+// Analyzer checks that a package the settings name is imported only by the packages they allow, such as the one holding every service's client,
+// which a provider wants kept out of its services. One import of it, however far down, is enough, which a search for the import does not find.
 var Analyzer = &analysis.Analyzer{
 	Name:      "AZG014",
-	Doc:       "check that a package does not import one that is forbidden, directly or through another package",
+	Doc:       "check that a package is only imported by the packages allowed to, directly or through another package",
 	URL:       "https://github.com/katbyte/azproviderlint/blob/main/checks/AZG/AZG014_forbidden_package_import/README.md",
 	Run:       run,
 	FactTypes: []analysis.Fact{(*reaches)(nil)},
 }
 
-// line is one line the settings draw: no package under a Within folder may get to a Package. TestOnly names the packages of shared test code,
-// which may get there and which only a test may import, and Tests has a test's imports checked too. All but TestOnly hold import paths.
+// line is one thing the settings ask for: only the packages in Allow may get to a Package. Within is the packages held to that, which is the
+// module being checked unless it says otherwise, and Tests has a test's imports checked too. Each list holds import paths, where one ending in
+// /... takes in everything under it.
 type line struct {
-	Within   []string `json:"within"`
-	Package  []string `json:"package"`
-	TestOnly []string `json:"test-only"`
-	Tests    bool     `json:"tests"`
+	Within  []string `json:"within"`
+	Package []string `json:"package"`
+	Allow   []string `json:"allow"`
+	Tests   bool     `json:"tests"`
 }
 
 // lines is every line the settings draw. With none, nothing is checked.
@@ -38,7 +40,7 @@ var lines []line
 
 func init() {
 	Analyzer.Flags.Init("AZG014", flag.ContinueOnError)
-	Analyzer.Flags.Func("rule", `a line between packages, as JSON: {"within": [folders checked], "package": [packages they must not import], "test-only": [names of packages only tests may import], "tests": true to check tests too}; repeat for each`, func(value string) error {
+	Analyzer.Flags.Func("rule", `a package and who may import it, as JSON: {"package": [packages], "allow": [packages that may import them], "within": [packages checked, the whole module unless given], "tests": true to check tests too}; a path ending in /... takes in everything under it; repeat for each`, func(value string) error {
 		var l line
 		decoder := json.NewDecoder(bytes.NewReader([]byte(value)))
 		decoder.DisallowUnknownFields()
@@ -46,10 +48,8 @@ func init() {
 			return err
 		}
 
-		// a name is the last part of an import path, so has no slash
-		bad := func(value string) bool { return value == "" || strings.HasSuffix(value, "/") }
-		if len(l.Within) == 0 || len(l.Package) == 0 || slices.ContainsFunc(slices.Concat(l.Within, l.Package, l.TestOnly), bad) || slices.ContainsFunc(l.TestOnly, func(name string) bool { return strings.Contains(name, "/") }) {
-			return errors.New("a rule needs within and package, each a list of import paths with no slash on the end, and test-only takes package names with no slash in them")
+		if len(l.Package) == 0 || slices.ContainsFunc(slices.Concat(l.Within, l.Package, l.Allow), func(path string) bool { return path == "" || strings.HasSuffix(path, "/") }) {
+			return errors.New("a rule needs package, and it, allow and within are lists of import paths with no slash on the end")
 		}
 		lines = append(lines, l)
 
@@ -74,8 +74,15 @@ func run(pass *analysis.Pass) (any, error) {
 
 	// a _test package belongs to the folder of the package it tests
 	here := strings.TrimSuffix(pass.Pkg.Path(), "_test")
-	under := func(pkg string, dirs []string) bool {
-		return slices.ContainsFunc(dirs, func(dir string) bool { return pkg == dir || strings.HasPrefix(pkg, dir+"/") })
+	// a package the line holds to it: one of this module's, or of those the line names, that is not allowed. A package outside them is never
+	// reported, so an import of one that gets there is where the report goes
+	checked := func(pkg string, l line) bool {
+		within := l.Within
+		if len(within) == 0 && pass.Module != nil {
+			within = []string{pass.Module.Path + "/..."}
+		}
+
+		return (len(within) == 0 || pkgpath.Among(pkg, within)) && !pkgpath.Among(pkg, l.Allow)
 	}
 
 	// a package's path as it reads inside its module, from internal on
@@ -101,7 +108,7 @@ func run(pass *analysis.Pass) (any, error) {
 			found := map[string][]string{}
 
 			var fact reaches
-			if slices.ContainsFunc(lines, func(l line) bool { return slices.Contains(l.Package, imported) }) {
+			if slices.ContainsFunc(lines, func(l line) bool { return pkgpath.Among(imported, l.Package) }) {
 				found[imported] = []string{imported}
 			} else if pass.ImportPackageFact(name.Imported(), &fact) {
 				for target, way := range fact.Ways {
@@ -126,23 +133,14 @@ func run(pass *analysis.Pass) (any, error) {
 			}
 
 			for _, l := range lines {
-				// shared test code may import what a test may
-				if !under(here, l.Within) || slices.Contains(l.TestOnly, path.Base(here)) || (test && !l.Tests) {
-					continue
-				}
-
-				if slices.Contains(l.TestOnly, path.Base(imported)) {
-					if !test {
-						report(short(imported) + " is for tests only, and this is not a test file")
-					}
-
+				if !checked(here, l) || (test && !l.Tests) {
 					continue
 				}
 
 				for _, target := range slices.Sorted(maps.Keys(found)) {
 					// a checked package that gets there is reported where it does, so importing one is not reported again: one report per cause
 					way := found[target]
-					if !slices.Contains(l.Package, target) || (len(way) > 1 && under(imported, l.Within)) {
+					if !pkgpath.Among(target, l.Package) || (len(way) > 1 && checked(imported, l)) {
 						continue
 					}
 

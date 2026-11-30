@@ -38,8 +38,8 @@ const (
 //	    allow: [log, azValidate]
 //	  AZG014:
 //	    rule:
-//	      - within: [example.com/mod/services]
-//	        package: [example.com/mod/clients]
+//	      - package: [example.com/mod/clients]
+//	        allow: [example.com/mod/provider/...]
 type Settings struct {
 	Enable  []string `json:"enable"`
 	Disable []string `json:"disable"`
