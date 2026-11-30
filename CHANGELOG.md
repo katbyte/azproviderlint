@@ -1,3 +1,7 @@
+## Unreleased
+
+- add rule `AZM001`: fields in a state migration's schema that old state does not need, with a fix ([#152](https://github.com/katbyte/azproviderlint/pull/152))
+
 ## v0.19.0 (2026-11-30)
 
 - `AZR014`: the fix no longer leaves an unused variable behind, moving a read it no longer needs into the `if`, and takes out the `fmt` import when it removes the last use of it ([#143](https://github.com/katbyte/azproviderlint/pull/143), [#144](https://github.com/katbyte/azproviderlint/pull/144))

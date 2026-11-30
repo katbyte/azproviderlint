@@ -1,0 +1,13 @@
+// Package AZM collects the state migration checks.
+package AZM
+
+import (
+	"golang.org/x/tools/go/analysis"
+
+	AZM001 "github.com/katbyte/azproviderlint/checks/AZM/AZM001_migration_schema_extra_fields"
+)
+
+// Checks contains all AZM (state migration) analyzers.
+var Checks = []*analysis.Analyzer{
+	AZM001.Analyzer,
+}
