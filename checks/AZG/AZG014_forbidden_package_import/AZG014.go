@@ -26,7 +26,7 @@ var Analyzer = &analysis.Analyzer{
 }
 
 // line is one thing the settings ask for: only the packages in Allow may get to a Package. Within is the packages held to that, which is the
-// module being checked unless it says otherwise, and Tests has a test's imports checked too. Each list holds import paths, where one ending in
+// module being checked unless it says otherwise, and Tests is whether a test's imports are checked, which they are unless it says not. Each list holds import paths, where one ending in
 // /... takes in everything under it.
 type line struct {
 	Within  []string `json:"within"`
@@ -40,8 +40,8 @@ var lines []line
 
 func init() {
 	Analyzer.Flags.Init("AZG014", flag.ContinueOnError)
-	Analyzer.Flags.Func("rule", `a package and who may import it, as JSON: {"package": [packages], "allow": [packages that may import them], "within": [packages checked, the whole module unless given], "tests": true to check tests too}; a path ending in /... takes in everything under it; repeat for each`, func(value string) error {
-		var l line
+	Analyzer.Flags.Func("rule", `a package and who may import it, as JSON: {"package": [packages], "allow": [packages that may import them], "within": [packages checked, the whole module unless given], "tests": false to leave tests alone}; a path ending in /... takes in everything under it; repeat for each`, func(value string) error {
+		l := line{Tests: true}
 		decoder := json.NewDecoder(bytes.NewReader([]byte(value)))
 		decoder.DisallowUnknownFields()
 		if err := decoder.Decode(&l); err != nil {

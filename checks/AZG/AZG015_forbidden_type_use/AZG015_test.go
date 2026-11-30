@@ -23,8 +23,8 @@ func TestAZG015(t *testing.T) {
 	}
 
 	for _, rule := range []string{
-		`{"type": ["example.com/app/clients.Client"], "allow": ["example.com/app/clients/...", "example.com/app/testclient"], "instead": "use the lookups"}`,
-		`{"type": ["example.com/app/legacy.Thing"], "tests": true}`,
+		`{"type": ["example.com/app/clients.Client"], "allow": ["example.com/app/clients/...", "example.com/app/testclient"], "instead": "use the lookups", "tests": false}`,
+		`{"type": ["example.com/app/legacy.Thing"]}`,
 	} {
 		if err := Analyzer.Flags.Set("rule", rule); err != nil {
 			t.Fatal(err)

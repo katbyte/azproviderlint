@@ -43,7 +43,7 @@ One expression gets one report, so `meta.(*clients.Client).Compute` is reported 
 Not reported:
 
 - the package that declares the type, and the packages in `allow`
-- test files and `_test` packages, unless the rule sets `tests`
+- test files and `_test` packages, when the rule sets `tests: false`
 - a value of the type handed on untouched, such as `take(testclient.Build())`
 - a field or method reached through a struct the type is embedded in
 
@@ -60,7 +60,7 @@ AZG015 only reports. What to use in place of the type depends on the code, and t
 | `type` | yes | the types, each written as its package's import path, a dot and its name |
 | `allow` | no | import paths of the packages that may use them; one ending in `/...` takes in everything under it |
 | `instead` | no | what to use in their place, added to the report |
-| `tests` | no | true also checks test files and `_test` packages |
+| `tests` | no | false leaves test files and `_test` packages alone |
 
 ```yaml
 linters:
@@ -76,6 +76,7 @@ linters:
                   - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
                   - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
                 instead: use the client's From(meta)
+                tests: false
 ```
 
 On the CLI each rule is JSON, and `-AZG015.rule` is repeated for each:
