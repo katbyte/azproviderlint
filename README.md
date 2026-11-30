@@ -147,7 +147,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 
 | Rule | Description |
 |------|-------------|
-| [AZN001](checks/AZN/AZN001_unit_without_in) | a number property must name its unit with _in_ |
+| [AZN001](checks/AZN/AZN001_unit_without_in) | a number property must name its unit with `_in_` |
 
 ### AZV - Validation
 

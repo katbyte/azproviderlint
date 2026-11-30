@@ -1,4 +1,4 @@
-# AZN001 - a number property must name its unit with _in_
+# AZN001 - a number property must name its unit with `_in_`
 
 AZN001 reports a number property whose name ends in a unit that is not joined on with `_in_`.
 
