@@ -1,4 +1,4 @@
-## Unreleased
+## v0.19.0 (2026-11-30)
 
 - `AZR014`: the fix no longer leaves an unused variable behind, moving a read it no longer needs into the `if`, and takes out the `fmt` import when it removes the last use of it ([#143](https://github.com/katbyte/azproviderlint/pull/143), [#144](https://github.com/katbyte/azproviderlint/pull/144))
 - `AZR007`: `Retry` and `RetryContext` are now reported too, as they should be a custom poller ([#134](https://github.com/katbyte/azproviderlint/pull/134))
