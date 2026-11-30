@@ -2,6 +2,7 @@
 package plugin
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -26,7 +27,8 @@ const (
 // linters.settings.custom.azproviderlint.settings. An empty enable list means all rules. A
 // list entry names either a rule (AZP003) or a whole category (AZG — a rule name with the
 // digits stripped, matching every rule in it). Any other top-level key must be a rule name
-// and sets that rule's analyzer flags, where a list sets the flag once per entry:
+// and sets that rule's analyzer flags, where a list sets the flag once per entry, and an entry
+// with keys of its own reaches the flag as JSON:
 //
 //	settings:
 //	  enable: [AZG, AZP003]
@@ -34,6 +36,10 @@ const (
 //	    ignore-sensitive: true
 //	  AZG010:
 //	    allow: [log, azValidate]
+//	  AZG014:
+//	    rule:
+//	      - within: [example.com/mod/services]
+//	        package: [example.com/mod/clients]
 type Settings struct {
 	Enable  []string `json:"enable"`
 	Disable []string `json:"disable"`
@@ -79,7 +85,15 @@ func New(settings any) (register.LinterPlugin, error) {
 				values = []any{value}
 			}
 			for _, v := range values {
-				s.Flags[rule][flag] = append(s.Flags[rule][flag], fmt.Sprintf("%v", v))
+				text := fmt.Sprintf("%v", v)
+				if _, ok := v.(map[string]any); ok {
+					encoded, err := json.Marshal(v)
+					if err != nil {
+						return nil, fmt.Errorf("azproviderlint setting %q: %w", rule, err)
+					}
+					text = string(encoded)
+				}
+				s.Flags[rule][flag] = append(s.Flags[rule][flag], text)
 			}
 		}
 	}

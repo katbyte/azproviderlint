@@ -8,7 +8,7 @@
 - `AZS029`: the write-only property rule, which was `AZS025` - change any `azignore` comment or setting that names it ([#145](https://github.com/katbyte/azproviderlint/pull/145))
 - `AZS003`, `AZS009` and `AZS029`: properties and blocks a function hands back are checked too ([#146](https://github.com/katbyte/azproviderlint/pull/146))
 - add rule `AZT012`: acceptance test steps that never check the resource exists, or are not followed by an import step ([#138](https://github.com/katbyte/azproviderlint/pull/138))
-- add rule `AZP009`: service, sdk and preflight code that imports `internal/clients`, directly or through another package ([#147](https://github.com/katbyte/azproviderlint/pull/147))
+- add rule `AZG014`: packages that import one that is forbidden, directly or through another package ([#147](https://github.com/katbyte/azproviderlint/pull/147))
 
 ## v0.18.0 (2026-11-27)
 

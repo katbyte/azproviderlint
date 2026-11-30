@@ -49,6 +49,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZG008](checks/AZG/AZG008_unchecked_nil_dereference) | pointer dereferences must have a nil guard or use pointer.From |
 | [AZG009](checks/AZG/AZG009_pointer_from_enum_conversion) | use pointer.FromEnum for enum conversions |
 | [AZG010](checks/AZG/AZG010_unneeded_import_alias) | drop import aliases that are not needed |
+| [AZG014](checks/AZG/AZG014_forbidden_package_import) | a package must not import one that is forbidden, directly or through another package |
 
 ### AZP - Provider-Wide Conventions
 
@@ -62,7 +63,6 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZP006](checks/AZP/AZP006_helper_package_not_named_helpers) | a service's shared code belongs in helpers, not helper |
 | [AZP007](checks/AZP/AZP007_moved_urls) | URLs must use the address the page has moved to |
 | [AZP008](checks/AZP/AZP008_error_message_format) | error messages must be formatted correctly |
-| [AZP009](checks/AZP/AZP009_forbidden_package_import) | provider code must not import internal/clients, directly or through another package |
 
 ### AZR - Resource Implementation
 
@@ -244,7 +244,7 @@ There is no per-rule flag on the golangci-lint command line. Use the settings ab
 
 ### Options
 
-Some rules take options. Each rule's README lists them. In golangci-lint they go under the rule's name in the same settings block. On the standalone binary they are `-<RULE>.<option>` flags. An option that takes several values takes a list in the settings, and is repeated on the command line. Settings for a rule the pinned version does not have stop it from starting, so add them in the same change as the version bump.
+Some rules take options. Each rule's README lists them. In golangci-lint they go under the rule's name in the same settings block. On the standalone binary they are `-<RULE>.<option>` flags. An option that takes several values takes a list in the settings, and is repeated on the command line. An option whose value has keys of its own, such as a `rule` of AZG014, is written out in the settings and given as JSON on the command line. Settings for a rule the pinned version does not have stop it from starting, so add them in the same change as the version bump.
 
 ```yaml
         settings:

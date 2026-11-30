@@ -171,6 +171,14 @@ func TestBuildAnalyzersRuleFlagLists(t *testing.T) {
 	if _, err := buildAnalyzers(t, map[string]any{"AZG010": map[string]any{"ignore": []string{`^v\d{4}_`, `(`}}}); err == nil {
 		t.Fatal("expected an error for an invalid pattern in a list")
 	}
+
+	// an entry with keys of its own reaches the flag whole
+	if _, err := buildAnalyzers(t, map[string]any{"AZG014": map[string]any{"rule": []any{map[string]any{"within": []string{"example.com/a"}, "package": []string{"example.com/b"}, "test-only": []string{"testhelpers"}}}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := buildAnalyzers(t, map[string]any{"AZG014": map[string]any{"rule": []any{map[string]any{"within": []string{"example.com/a"}}}}}); err == nil {
+		t.Fatal("expected an error for a rule with a key missing")
+	}
 }
 
 func TestBuildAnalyzersRuleFlagErrors(t *testing.T) {
