@@ -9,7 +9,7 @@
 - `AZS003`, `AZS009` and `AZS029`: properties and blocks a function hands back are checked too ([#146](https://github.com/katbyte/azproviderlint/pull/146))
 - add rule `AZT012`: acceptance test steps that never check the resource exists, or are not followed by an import step ([#138](https://github.com/katbyte/azproviderlint/pull/138))
 - add rule `AZG014`: packages that import one that is forbidden, directly or through another package ([#148](https://github.com/katbyte/azproviderlint/pull/148))
-- add rule `AZG015`: uses of a forbidden type outside the packages allowed to use it
+- add rule `AZG015`: uses of a forbidden type outside the packages allowed to use it ([#149](https://github.com/katbyte/azproviderlint/pull/149))
 
 ## v0.18.0 (2026-11-27)
 
