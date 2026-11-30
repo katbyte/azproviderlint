@@ -143,6 +143,12 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT012](checks/AZT/AZT012_test_step_missing_exists_or_import) | each step of a resource's test must check the resource exists and be followed by an import step |
 | [AZT013](checks/AZT/AZT013_test_resource_struct_name) | an acceptance test's resource struct must be named after the resource |
 
+### AZM - State Migrations
+
+| Rule | Description |
+|------|-------------|
+| [AZM003](checks/AZM/AZM003_schema_version_not_after_last_migration) | a resource's schema version must be one more than its last state migration |
+
 ### AZN - Naming Conventions
 
 No rules yet. Reserved for property naming rules, such as percentages using a `_percentage` suffix rather than `_in_percent`.
