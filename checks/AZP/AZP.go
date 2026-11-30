@@ -12,6 +12,7 @@ import (
 	AZP006 "github.com/katbyte/azproviderlint/checks/AZP/AZP006_helper_package_not_named_helpers"
 	AZP007 "github.com/katbyte/azproviderlint/checks/AZP/AZP007_moved_urls"
 	AZP008 "github.com/katbyte/azproviderlint/checks/AZP/AZP008_error_message_format"
+	AZP010 "github.com/katbyte/azproviderlint/checks/AZP/AZP010_mixed_api_versions"
 )
 
 // Checks contains all AZP (provider-wide convention) analyzers.
@@ -24,4 +25,5 @@ var Checks = []*analysis.Analyzer{
 	AZP006.Analyzer,
 	AZP007.Analyzer,
 	AZP008.Analyzer,
+	AZP010.Analyzer,
 }
