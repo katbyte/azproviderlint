@@ -2,5 +2,5 @@ package account
 
 import "example.com/app/clients"
 
-// the settings allow the folder, which takes in the packages under it
+// the settings allow everything under clients
 func From(meta any) *clients.Account { return meta.(*clients.Client).Account }

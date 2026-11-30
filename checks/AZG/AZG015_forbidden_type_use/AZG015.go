@@ -1,4 +1,4 @@
-// Package AZG015 defines an analyzer that reports a forbidden type being used outside the packages allowed to use it.
+// Package AZG015 defines an analyzer that reports a type being used by a package that is not allowed to use it.
 package AZG015
 
 import (
@@ -13,19 +13,22 @@ import (
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
+
+	"github.com/katbyte/azproviderlint/lib/pkgpath"
 )
 
-// Analyzer checks that a type the settings name is used only where they allow, such as the struct holding every service's client, which a
-// provider wants its resources to stop reaching into. Naming the type is a use, and so is reading a field or calling a method of one.
+// Analyzer checks that a type the settings name is used only by the packages they allow, such as the struct holding every service's client,
+// which a provider wants its resources to stop reaching into. Naming the type is a use, and so is reading a field or calling a method of one.
 var Analyzer = &analysis.Analyzer{
 	Name: "AZG015",
-	Doc:  "check that a forbidden type is not used outside the packages allowed to use it",
+	Doc:  "check that a type is only used by the packages allowed to",
 	URL:  "https://github.com/katbyte/azproviderlint/blob/main/checks/AZG/AZG015_forbidden_type_use/README.md",
 	Run:  run,
 }
 
-// ban is one thing the settings forbid: each Type, written as its package's import path, a dot and its name, may be used only in the packages
-// under an Allow folder and the one that declares it. Instead is what to say to use in its place, and Tests has test files checked too.
+// ban is one thing the settings ask for: each Type, written as its package's import path, a dot and its name, may be used only by the packages
+// in Allow and the one that declares it. An Allow path ending in /... takes in everything under it. Instead is what to say to use in the
+// type's place, and Tests has test files checked too.
 type ban struct {
 	Type    []string `json:"type"`
 	Allow   []string `json:"allow"`
@@ -33,12 +36,12 @@ type ban struct {
 	Tests   bool     `json:"tests"`
 }
 
-// bans is everything the settings forbid. With none, nothing is checked.
+// bans is everything the settings ask for. With none, nothing is checked.
 var bans []ban
 
 func init() {
 	Analyzer.Flags.Init("AZG015", flag.ContinueOnError)
-	Analyzer.Flags.Func("rule", `a type that must not be used, as JSON: {"type": [import/path.Name], "allow": [folders that may use it], "instead": "what to use in its place", "tests": true to check tests too}; repeat for each`, func(value string) error {
+	Analyzer.Flags.Func("rule", `a type and who may use it, as JSON: {"type": [import/path.Name], "allow": [packages that may use them, a path ending in /... taking in everything under it], "instead": "what to use in its place", "tests": true to check tests too}; repeat for each`, func(value string) error {
 		var b ban
 		decoder := json.NewDecoder(bytes.NewReader([]byte(value)))
 		decoder.DisallowUnknownFields()
@@ -72,14 +75,14 @@ func run(pass *analysis.Pass) (any, error) {
 	for _, file := range pass.Files {
 		test := strings.HasSuffix(pass.Fset.Position(file.Pos()).Filename, "_test.go")
 
-		// what to report for a use of the type here, when it is one the settings forbid this file
+		// what to report for a use of the type here, when this file is not allowed it
 		forbidden := func(name *types.TypeName) (string, bool) {
 			if name == nil || name.Pkg() == nil || name.Pkg().Path() == here {
 				return "", false
 			}
 
 			for _, b := range bans {
-				if !slices.Contains(b.Type, name.Pkg().Path()+"."+name.Name()) || (test && !b.Tests) || slices.ContainsFunc(b.Allow, func(dir string) bool { return here == dir || strings.HasPrefix(here, dir+"/") }) {
+				if !slices.Contains(b.Type, name.Pkg().Path()+"."+name.Name()) || (test && !b.Tests) || pkgpath.Among(here, b.Allow) {
 					continue
 				}
 

@@ -49,8 +49,8 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZG008](checks/AZG/AZG008_unchecked_nil_dereference) | pointer dereferences must have a nil guard or use pointer.From |
 | [AZG009](checks/AZG/AZG009_pointer_from_enum_conversion) | use pointer.FromEnum for enum conversions |
 | [AZG010](checks/AZG/AZG010_unneeded_import_alias) | drop import aliases that are not needed |
-| [AZG014](checks/AZG/AZG014_forbidden_package_import) | a package must not import one that is forbidden, directly or through another package |
-| [AZG015](checks/AZG/AZG015_forbidden_type_use) | a forbidden type must not be used outside the packages allowed to use it |
+| [AZG014](checks/AZG/AZG014_forbidden_package_import) | a package may only be imported by the packages allowed to, directly or through another package |
+| [AZG015](checks/AZG/AZG015_forbidden_type_use) | a type may only be used by the packages allowed to |
 
 ### AZP - Provider-Wide Conventions
 

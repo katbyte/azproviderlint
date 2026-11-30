@@ -1,12 +1,12 @@
-# AZG014 - a package must not import one that is forbidden, directly or through another package
+# AZG014 - a package may only be imported by the packages allowed to, directly or through another package
 
-AZG014 reports an import that pulls in a forbidden package. It checks nothing until a rule is set.
+AZG014 reports an import that pulls a package in where it is not allowed. It checks nothing until a rule is set.
 
-Some packages are costly to depend on. azurerm's `internal/clients` holds every service's client, so a package that imports it depends on the whole provider: it is slow to build and a change anywhere rebuilds it. One import far down is enough, which a search for the import line does not find.
+Some packages are costly to depend on. azurerm's `internal/clients` holds every service's client, so a package that imports it depends on the whole provider: it is slow to build and a change anywhere rebuilds it. One import far down is enough, which a search for the import line does not find. Naming who may import it, and no one else, means a new folder is held to it without anyone listing it.
 
 ## Flagged Code
 
-With `internal/clients` forbidden within `internal/services`:
+With `internal/clients` allowed only for the provider and its test framework:
 
 ```go
 package storage
@@ -55,17 +55,18 @@ import (
 
 ## What counts
 
-In a package under a `within` folder:
+In any package of the module that is not in `allow`:
 
-- an import of a `package` itself, or of a package outside the `within` folders that imports it, however many packages lie between
-- an import of a package named in `test-only`, whether or not it gets to a forbidden package
+- an import of a `package` itself
+- an import of a package that gets to it and is allowed to, or belongs to another module, however many packages lie between
+- an import of a package named in `test-only`, whether or not it gets there
 
 Not reported:
 
-- a package under a forbidden one, such as `internal/clients/account`
+- a package under the one named, such as `internal/clients/account`, unless the rule names it with `/...`
 - anything a package named in `test-only` imports
 - test files and `_test` packages, unless the rule sets `tests`; what a test imports never counts against the package it tests
-- an import of another checked package that gets there: that package is reported where it goes wrong, so one cause gives one report
+- an import of another package of the module that gets there and is not allowed to: that package is reported where it goes wrong, so one cause gives one report
 
 A path is shown from `internal/` on when it has one.
 
@@ -75,12 +76,13 @@ AZG014 only reports. Take what the code needs from a package it may import, or m
 
 ## Options
 
-`rule` is a list, and each entry draws one line between packages:
+`rule` is a list, and each entry names packages and who may import them. A path is an import path, and one ending in `/...` takes in everything under it.
 
 | Key | Needed | Effect |
 |---|---|---|
-| `within` | yes | import paths of the folders whose packages are checked |
-| `package` | yes | import paths of the packages they must not import |
+| `package` | yes | the packages |
+| `allow` | no | the packages that may import them |
+| `within` | no | the packages held to the rule; the whole module unless given |
 | `test-only` | no | names of packages only tests may import, such as `testhelpers`, matched on the last part of the path; such a package may import anything |
 | `tests` | no | true also checks the imports of test files and `_test` packages |
 
@@ -92,18 +94,19 @@ linters:
         settings:
           AZG014:
             rule:
-              - within:
-                  - github.com/hashicorp/terraform-provider-azurerm/internal/services
-                  - github.com/hashicorp/terraform-provider-azurerm/internal/sdk
-                  - github.com/hashicorp/terraform-provider-azurerm/internal/preflight
-                package: [github.com/hashicorp/terraform-provider-azurerm/internal/clients]
+              - package: [github.com/hashicorp/terraform-provider-azurerm/internal/clients]
+                allow:
+                  - github.com/hashicorp/terraform-provider-azurerm
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/acceptance/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/tools/...
                 test-only: [testhelpers]
 ```
 
 On the CLI each rule is JSON, and `-AZG014.rule` is repeated for each:
 
 ```bash
-azproviderlint -AZG014 -AZG014.rule='{"within": ["example.com/mod/services"], "package": ["example.com/mod/clients"]}' ./...
+azproviderlint -AZG014 -AZG014.rule='{"package": ["example.com/mod/clients"], "allow": ["example.com/mod/provider/..."]}' ./...
 ```
 
 ## Ignoring Reports
