@@ -145,7 +145,9 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 
 ### AZN - Naming Conventions
 
-No rules yet. Reserved for property naming rules, such as percentages using a `_percentage` suffix rather than `_in_percent`.
+| Rule | Description |
+|------|-------------|
+| [AZN001](checks/AZN/AZN001_unit_without_in) | a number property must name its unit with `_in_` |
 
 ### AZV - Validation
 
