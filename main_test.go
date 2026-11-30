@@ -40,8 +40,8 @@ func TestExpandCategoryFlags(t *testing.T) {
 		},
 		{
 			name: "empty category is not expanded",
-			args: []string{"azproviderlint", "-AZN", "./..."},
-			want: []string{"azproviderlint", "-AZN", "./..."},
+			args: []string{"azproviderlint", "-AZX", "./..."},
+			want: []string{"azproviderlint", "-AZX", "./..."},
 		},
 		{
 			name: "non-category flags untouched",
