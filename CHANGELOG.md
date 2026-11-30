@@ -1,3 +1,7 @@
+## Unreleased
+
+- add rule `AZR021`: reads that take the name or resource group from the API's response ([#179](https://github.com/katbyte/azproviderlint/pull/179))
+
 ## v0.19.0 (2026-11-30)
 
 - `AZR014`: the fix no longer leaves an unused variable behind, moving a read it no longer needs into the `if`, and takes out the `fmt` import when it removes the last use of it ([#143](https://github.com/katbyte/azproviderlint/pull/143), [#144](https://github.com/katbyte/azproviderlint/pull/144))

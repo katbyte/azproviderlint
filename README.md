@@ -84,6 +84,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZR014](checks/AZR/AZR014_id_parser_error_wrapped) | an ID parser's error must be returned as it is |
 | [AZR015](checks/AZR/AZR015_create_callback_missing_identity) | the create callback of a resource with an identity must set the identity too |
 | [AZR016](checks/AZR/AZR016_update_returns_after_one_change) | an update must not return after handling one changed property while others are still to be looked at |
+| [AZR021](checks/AZR/AZR021_read_name_not_from_id) | read must take the name and resource group from the ID, not the response |
 
 ### AZD - Data Sources
 
