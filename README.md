@@ -142,6 +142,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT011](checks/AZT/AZT011_test_callback_poll_without_deadline) | a test callback must give its context a deadline before polling with it |
 | [AZT012](checks/AZT/AZT012_test_step_missing_exists_or_import) | each step of a resource's test must check the resource exists and be followed by an import step |
 | [AZT013](checks/AZT/AZT013_test_resource_struct_name) | an acceptance test's resource struct must be named after the resource |
+| [AZT015](checks/AZT/AZT015_data_source_test_steps) | a data source's test must check values and must not have an import step |
 
 ### AZN - Naming Conventions
 
