@@ -1,3 +1,7 @@
+## Unreleased
+
+- add rule `AZM005`: state migrations with no test named for them, and their tests in a file not named for the versions ([#156](https://github.com/katbyte/azproviderlint/pull/156))
+
 ## v0.19.0 (2026-11-30)
 
 - `AZR014`: the fix no longer leaves an unused variable behind, moving a read it no longer needs into the `if`, and takes out the `fmt` import when it removes the last use of it ([#143](https://github.com/katbyte/azproviderlint/pull/143), [#144](https://github.com/katbyte/azproviderlint/pull/144))
