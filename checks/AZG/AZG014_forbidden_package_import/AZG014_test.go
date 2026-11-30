@@ -1,8 +1,10 @@
 package AZG014
 
 import (
+	"fmt"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"golang.org/x/tools/go/analysis/analysistest"
@@ -47,4 +49,32 @@ func TestAZG014(t *testing.T) {
 
 	analysistest.Run(t, filepath.Join(testdata, "module"), Analyzer, "./...")
 	lines = nil
+
+	// With tags the imports are read as the code would be built with them: a file the tags leave out does not count, and one they bring in
+	// does. The same rule without them reports the framework's every user, which is the case the tags are for.
+	if err := Analyzer.Flags.Set("rule", `{"within": ["example.com/tagged/services/...", "example.com/tagged/only/services/..."], "package": ["example.com/tagged/heavy"], "allow": ["example.com/tagged/services/helpers"], "tags": ["slim"]}`); err != nil {
+		t.Fatal(err)
+	}
+
+	analysistest.Run(t, testdata, Analyzer, "example.com/tagged/services/...", "example.com/tagged/framework", "example.com/tagged/chain", "example.com/tagged/onlyslim")
+
+	// a report in a file only built with the tags lands in that file
+	var said []string
+	analysistest.Run(collect(func(message string) { said = append(said, message) }), testdata, Analyzer, "example.com/tagged/only/...")
+	if len(said) != 1 || !strings.Contains(said[0], "external.go:5:8: unexpected diagnostic: this package must not import example.com/tagged/heavy when built with -tags=slim") {
+		t.Errorf("want one report in external.go, got %q", said)
+	}
+
+	for _, rule := range []string{`{"package": ["a"], "tags": [""]}`, `{"package": ["a"], "tags": ["!slim"]}`, `{"package": ["a"], "tags": ["a,b"]}`} {
+		if err := Analyzer.Flags.Set("rule", rule); err == nil {
+			t.Errorf("rule %s should be refused", rule)
+		}
+	}
+
+	lines, tagged.ways = nil, nil
 }
+
+// collect takes what a run finds wrong, in place of failing the test with it.
+type collect func(message string)
+
+func (c collect) Errorf(format string, args ...any) { c(fmt.Sprintf(format, args...)) }

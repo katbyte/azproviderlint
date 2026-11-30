@@ -73,6 +73,7 @@ AZG014 only reports. Take what the code needs from a package it may import, or m
 | `allow` | no | the packages that may import them |
 | `within` | no | the packages held to the rule; the whole module unless given |
 | `tests` | no | false leaves the imports of test files and `_test` packages alone |
+| `tags` | no | build tags; the imports are read as the code would be built with them |
 
 ```yaml
 linters:
@@ -91,6 +92,33 @@ linters:
                   - github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers
                 tests: false
 ```
+
+### Build tags
+
+A linter reads the code as it is built without tags. `tags` is for a rule that only holds in a tagged build.
+
+azurerm's tests can run the provider as its own program when built with `-tags=externalprovider`, which keeps the whole provider out of each test binary. Without the tag the test framework imports the provider on purpose, so the same rule with no `tags` would report every test.
+
+```yaml
+              - package:
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/provider/...
+                  - github.com/hashicorp/terraform-provider-azurerm/internal/clients
+                within: [github.com/hashicorp/terraform-provider-azurerm/internal/services/...]
+                allow: [github.com/hashicorp/terraform-provider-azurerm/internal/services/containers/testhelpers]
+                tags: [externalprovider]
+```
+
+```text
+this package must not import internal/clients when built with -tags=externalprovider
+```
+
+With `tags`, for that rule:
+
+- a file the tags leave out, such as one marked `//go:build !externalprovider`, does not count, here or in any package on the way
+- a file only built with them does, and a report in one lands in that file
+- the imports are read from the files on disk: the module's own packages and its `vendor` folder. A package of another module that is not vendored is not followed.
+
+An `azignore` comment does not work in a file only built with the tags. Under golangci-lint, a change to such a file alone may not show until its cache is cleared.
 
 On the CLI each rule is JSON, and `-AZG014.rule` is repeated for each:
 
