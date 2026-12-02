@@ -11,8 +11,9 @@ func resource() *pluginsdk.Resource {
 
 			"key_name": {Type: pluginsdk.TypeString, Optional: true},
 
-			// the built-in name is not kept once any is set
-			"admin_password": {Type: pluginsdk.TypeString, Required: true},
+			// the built-in names are not kept once any is set
+			"admin_password":    {Type: pluginsdk.TypeString, Required: true},
+			"connection_string": {Type: pluginsdk.TypeString, Optional: true},
 		},
 	}
 }

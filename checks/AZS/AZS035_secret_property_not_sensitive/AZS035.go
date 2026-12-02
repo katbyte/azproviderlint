@@ -1,4 +1,4 @@
-// Package AZS035 defines an analyzer that reports a property named for a password or secret that is not marked sensitive.
+// Package AZS035 defines an analyzer that reports a property named for a secret that is not marked sensitive.
 package AZS035
 
 import (
@@ -15,19 +15,26 @@ import (
 	"golang.org/x/tools/go/ast/inspector"
 )
 
-// Analyzer checks that a text property named for a password or secret is marked sensitive: one that is not is printed in every plan and in the
-// logs of whatever runs Terraform.
+// Analyzer checks that a text property named for a secret, such as a password, key or connection string, is marked sensitive: one that is not is
+// printed in every plan and in the logs of whatever runs Terraform.
 var Analyzer = &analysis.Analyzer{
 	Name:     "AZS035",
-	Doc:      "check that a property named for a password or secret is sensitive",
+	Doc:      "check that a property named for a secret is sensitive",
 	URL:      "https://github.com/katbyte/azproviderlint/blob/main/checks/AZS/AZS035_secret_property_not_sensitive/README.md",
 	Requires: []*analysis.Analyzer{inspect.Analyzer},
 	Run:      run,
 }
 
 var (
-	// secret is how a property holding a secret is named when no name is set: its last word is password or secret.
-	secret = regexp.MustCompile(`(^|_)(password|secret)$`)
+	// secret is how a property holding a secret is named when no name is set: it ends in password or secret, connection_string, a kind of key
+	// that is only ever secret, or a token or URL that lets its holder in. A bare key or token is left out, as a public_key or validation_token is
+	// meant to be seen.
+	secret = []*regexp.Regexp{
+		regexp.MustCompile(`(^|_)(password|secret)$`),
+		regexp.MustCompile(`(^|_)connection_string$`),
+		regexp.MustCompile(`(^|_)(access|account|primary|secondary|shared|api|private|client|policy|sas|authorization|readonly|extension)_key$`),
+		regexp.MustCompile(`(^|_)(access_token|sas_token|refresh_token|sas_url)$`),
+	}
 
 	// names are what a property holding a secret may be named, in place of secret.
 	names []*regexp.Regexp
@@ -35,7 +42,7 @@ var (
 
 func init() {
 	Analyzer.Flags.Init("AZS035", flag.ContinueOnError)
-	Analyzer.Flags.Func("name", "a regular expression for the name of a property that holds a secret, in place of the built-in one; repeat for several", func(s string) error {
+	Analyzer.Flags.Func("name", "a regular expression for the name of a property that holds a secret, in place of the built-in ones; repeat for several", func(s string) error {
 		pattern, err := regexp.Compile(s)
 		if err != nil {
 			return err
@@ -54,7 +61,7 @@ func run(pass *analysis.Pass) (any, error) {
 
 	held := names
 	if len(held) == 0 {
-		held = []*regexp.Regexp{secret}
+		held = secret
 	}
 
 	insp.Preorder([]ast.Node{(*ast.KeyValueExpr)(nil), (*ast.AssignStmt)(nil)}, func(n ast.Node) {

@@ -30,6 +30,28 @@ func resource() *pluginsdk.Resource {
 			Sensitive: false,
 		},
 
+		// the other names only a secret has: a connection string, a kind of key, and a token or URL that lets its holder in
+		"connection_string": { // want `"connection_string" is named for a secret but is not sensitive - set Sensitive: true`
+			Type:     pluginsdk.TypeString,
+			Optional: true,
+		},
+
+		"primary_access_key":    {Type: pluginsdk.TypeString, Computed: true}, // want `"primary_access_key" is named for a secret but is not sensitive - set Sensitive: true`
+		"secondary_key":         {Type: pluginsdk.TypeString, Computed: true}, // want `"secondary_key" is named for a secret but is not sensitive - set Sensitive: true`
+		"storage_account_key":   {Type: pluginsdk.TypeString, Optional: true}, // want `"storage_account_key" is named for a secret but is not sensitive - set Sensitive: true`
+		"sas_token":             {Type: pluginsdk.TypeString, Optional: true}, // want `"sas_token" is named for a secret but is not sensitive - set Sensitive: true`
+		"backup_sas_url":        {Type: pluginsdk.TypeString, Optional: true}, // want `"backup_sas_url" is named for a secret but is not sensitive - set Sensitive: true`
+		"api_key":               {Type: pluginsdk.TypeString, Optional: true, Sensitive: true},
+		"sql_connection_string": {Type: pluginsdk.TypeString, Computed: true, Sensitive: true},
+
+		// a key or token that is meant to be seen, or is not a secret at all
+		"public_key":       {Type: pluginsdk.TypeString, Optional: true},
+		"partition_key":    {Type: pluginsdk.TypeString, Optional: true},
+		"key":              {Type: pluginsdk.TypeString, Optional: true},
+		"validation_token": {Type: pluginsdk.TypeString, Computed: true},
+		"token":            {Type: pluginsdk.TypeString, Optional: true},
+		"sas_url_expiry":   {Type: pluginsdk.TypeString, Optional: true},
+
 		// names that only mention one
 		"secret_id":           {Type: pluginsdk.TypeString, Optional: true},
 		"password_expiration": {Type: pluginsdk.TypeString, Optional: true},

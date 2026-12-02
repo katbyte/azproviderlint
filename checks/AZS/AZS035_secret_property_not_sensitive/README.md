@@ -1,6 +1,6 @@
-# AZS035 - a property named for a password or secret must be sensitive
+# AZS035 - a property named for a secret must be sensitive
 
-AZS035 reports a text property named for a password or secret that is not marked `Sensitive`.
+AZS035 reports a text property named for a secret, such as a password, key or connection string, that is not marked `Sensitive`.
 
 A value that is not sensitive is printed in every plan, and so in the logs of whatever runs Terraform.
 
@@ -29,10 +29,18 @@ A value that is not sensitive is printed in every plan, and so in the logs of wh
 
 ## What is checked
 
-A plugin SDK property of `TypeString`, or a framework `StringAttribute`, whose name ends in the word `password` or `secret`: `password`, `admin_password`, `client_secret`. It is checked whether the user sets it or it is only read back.
+A plugin SDK property of `TypeString`, or a framework `StringAttribute`, whose name ends in one of:
+
+- `password` or `secret`: `admin_password`, `client_secret`
+- `connection_string`: `primary_connection_string`
+- a kind of key that is only ever secret: `access_key`, `account_key`, `primary_key`, `secondary_key`, `shared_key`, `api_key`, `private_key`, `client_key`, `policy_key`, `sas_key`, `authorization_key`, `readonly_key`, `extension_key`
+- a token or URL that lets its holder in: `access_token`, `sas_token`, `refresh_token`, `sas_url`
+
+It is checked whether the user sets it or it is only read back.
 
 Not reported:
 
+- any other key or token, such as `public_key`, `partition_key` or `validation_token`, which is meant to be seen
 - a name that only mentions one, such as `secret_id` or `password_expiration`
 - a flag or a block named for one, which holds no secret itself
 - a write-only property, which is never kept
@@ -42,7 +50,7 @@ Not reported:
 
 | Option | Default | Effect |
 |---|---|---|
-| `name` | `(^\|_)(password\|secret)$` | regular expressions; a property is checked when its name matches any of them |
+| `name` | the names above | regular expressions; a property is checked when its name matches any of them |
 
 `name` takes several values: a list in the golangci settings, or the flag repeated on the command line.
 
@@ -50,14 +58,21 @@ Not reported:
           AZS035:
             name:
               - '(^|_)(password|secret)$'
-              - '(^|_)(access_key|sas_token|connection_string)$'
+              - '(^|_)(protected_settings|kube_config_raw)$'
 ```
 
 ```bash
-azproviderlint -AZS035 '-AZS035.name=(^|_)(password|secret)$' '-AZS035.name=(^|_)(access_key|sas_token|connection_string)$' ./...
+azproviderlint -AZS035 '-AZS035.name=(^|_)(password|secret)$' '-AZS035.name=(^|_)(protected_settings|kube_config_raw)$' ./...
 ```
 
-Once one is set the built-in name is no longer checked, unless a pattern has it.
+Once one is set the built-in names are no longer checked, unless a pattern has them. The built-in ones are:
+
+```text
+(^|_)(password|secret)$
+(^|_)connection_string$
+(^|_)(access|account|primary|secondary|shared|api|private|client|policy|sas|authorization|readonly|extension)_key$
+(^|_)(access_token|sas_token|refresh_token|sas_url)$
+```
 
 See the [root README](../../../README.md#options) for where the settings go.
 
