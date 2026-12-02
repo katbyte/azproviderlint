@@ -85,3 +85,8 @@ Put `//azignore:AZT005 - <reason>` at the end of the registration line, or on th
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Acceptance Testing: Which Tests are Required?](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-acceptance-testing.md#which-tests-are-required)
+- Terraform plugin docs: [Testing Patterns: Built-in patterns](https://developer.hashicorp.com/terraform/plugin/sdkv2/best-practices/testing#built-in-patterns)
