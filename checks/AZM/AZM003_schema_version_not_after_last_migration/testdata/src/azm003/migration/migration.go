@@ -12,6 +12,11 @@ type CapybaraV2ToV3 struct{}
 
 func (CapybaraV2ToV3) UpgradeFunc() {}
 
+// the to between the versions may be written small
+type OtterV1toV2 struct{}
+
+func (OtterV1toV2) UpgradeFunc() {}
+
 type Legacy struct{}
 
 func (Legacy) UpgradeFunc() {}

@@ -60,5 +60,6 @@ type Schema struct {
 }
 
 type Resource struct {
-	Schema map[string]*Schema
+	Schema        map[string]*Schema
+	CustomizeDiff func() error
 }

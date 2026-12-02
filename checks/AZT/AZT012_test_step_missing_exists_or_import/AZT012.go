@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/constant"
+	"go/types"
 	"slices"
 	"strings"
 
@@ -75,10 +76,20 @@ func run(pass *analysis.Pass) (any, error) {
 			return
 		}
 
-		// the calls that run a test, and whether the test's data is built for a data source
+		// the calls that run a test, and what each test data is built for: a data source's type starts with data.
 		var runs []*ast.CallExpr
-		builtForData := false
+		builtForData := map[types.Object]bool{}
 		ast.Inspect(decl.Body, func(n ast.Node) bool {
+			if assign, isAssign := n.(*ast.AssignStmt); isAssign && len(assign.Lhs) == 1 && len(assign.Rhs) == 1 {
+				build, isCall := assign.Rhs[0].(*ast.CallExpr)
+				data, isName := assign.Lhs[0].(*ast.Ident)
+				if isCall && isName && called(build) == "BuildTestData" && len(build.Args) > 1 {
+					if of := pass.TypesInfo.Types[build.Args[1]].Value; of != nil && of.Kind() == constant.String {
+						builtForData[pass.TypesInfo.ObjectOf(data)] = strings.HasPrefix(constant.StringVal(of), "data.")
+					}
+				}
+			}
+
 			call, isCall := n.(*ast.CallExpr)
 			if !isCall || len(call.Args) == 0 {
 				return true
@@ -87,10 +98,6 @@ func run(pass *analysis.Pass) (any, error) {
 			fn := astx.CalledFunc(pass, call)
 			if fn == nil {
 				return true
-			}
-
-			if of, isText := pass.TypesInfo.Types[call.Args[min(1, len(call.Args)-1)]]; fn.Name() == "BuildTestData" && isText && of.Value != nil && of.Value.Kind() == constant.String {
-				builtForData = builtForData || strings.HasPrefix(constant.StringVal(of.Value), "data.")
 			}
 
 			if fn.Signature().Recv() != nil && (strings.HasPrefix(fn.Name(), "DataSourceTest") || (strings.HasPrefix(fn.Name(), "Resource") && strings.Contains(fn.Name(), "Test"))) {
@@ -107,15 +114,30 @@ func run(pass *analysis.Pass) (any, error) {
 				continue
 			}
 
-			// which of the two a test is for is settled here, once: a data source's is run by a DataSourceTest function, or has its data built
-			// for one
-			dataSource := builtForData || strings.HasPrefix(called(runner), "DataSourceTest")
+			// which of the two a test is for is settled here, once, by what its data is built for. The runner says less: a resource's test is
+			// sometimes run by a DataSourceTest function, so that only counts when the data's type cannot be read.
+			dataSource, known := false, false
+			if on, isMethod := runner.Fun.(*ast.SelectorExpr); isMethod {
+				if data, isName := on.X.(*ast.Ident); isName {
+					dataSource, known = builtForData[pass.TypesInfo.ObjectOf(data)]
+				}
+			}
+
+			byRunner := strings.HasPrefix(called(runner), "DataSourceTest")
+			if known && !dataSource && byRunner {
+				continue
+			}
+			dataSource = dataSource || (!known && byRunner)
 
 			// a resource's test is a TestAcc function; one with DataSource in its name and nothing else to say so could be either, and is left
 			// alone
 			if !dataSource && (decl.Recv != nil || !strings.HasPrefix(decl.Name.Name, "TestAcc") || strings.Contains(decl.Name.Name, "DataSource")) {
 				continue
 			}
+
+			// a data source's test must look at a value somewhere: a step before the one that does only sets things up
+			var unchecked ast.Expr
+			uncheckedAt, checked := 0, false
 
 			for i, step := range steps.Elts {
 				set := fields(step)
@@ -150,14 +172,20 @@ func run(pass *analysis.Pass) (any, error) {
 							if inner, isCall := n.(*ast.CallExpr); isCall {
 								fn := astx.CalledFunc(pass, inner)
 								looks = looks || fn == nil || !slices.Contains(valueless, fn.Name())
+
+								// checks put together from a list kept in a variable cannot be read either
+								if fn != nil && strings.HasPrefix(fn.Name(), "Compose") {
+									looks = looks || slices.ContainsFunc(inner.Args, func(arg ast.Expr) bool { return called(arg) == "" })
+								}
 							}
 
 							return !looks
 						})
 					}
 
+					checked = checked || looks
 					if !looks {
-						pass.Reportf(step.Pos(), "step %d of %s checks no values - check what the data source reads, with check.That(data.ResourceName).Key(...)", i+1, decl.Name.Name)
+						unchecked, uncheckedAt = step, i+1
 					}
 
 					continue
@@ -190,6 +218,10 @@ func run(pass *analysis.Pass) (any, error) {
 				if !imports {
 					pass.Reportf(step.Pos(), "step %d of %s is not followed by an import step - add data.ImportStep() after it", i+1, decl.Name.Name)
 				}
+			}
+
+			if unchecked != nil && !checked {
+				pass.Reportf(unchecked.Pos(), "step %d of %s checks no values, and no other step does - check what the data source reads, with check.That(data.ResourceName).Key(...)", uncheckedAt, decl.Name.Name)
 			}
 		}
 	})

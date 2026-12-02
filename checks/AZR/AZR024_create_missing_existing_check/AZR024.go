@@ -17,12 +17,21 @@ import (
 // Analyzer checks that a resource's create looks for the resource first: Azure's create is also its update, so without the check Terraform
 // quietly takes over, and overwrites, something it did not make.
 var Analyzer = &analysis.Analyzer{
-	Name:     "AZR024",
-	Doc:      "check that a resource's create checks for an existing resource",
-	URL:      "https://github.com/katbyte/azproviderlint/blob/main/checks/AZR/AZR024_create_missing_existing_check/README.md",
-	Requires: []*analysis.Analyzer{inspect.Analyzer},
-	Run:      run,
+	Name:      "AZR024",
+	Doc:       "check that a resource's create checks for an existing resource",
+	URL:       "https://github.com/katbyte/azproviderlint/blob/main/checks/AZR/AZR024_create_missing_existing_check/README.md",
+	Requires:  []*analysis.Analyzer{inspect.Analyzer},
+	FactTypes: []analysis.Fact{(*asksForImport)(nil)},
+	Run:       run,
 }
+
+// asksForImport marks a function that returns the error asking for an import, or uses one that does, so a create in another package that hands
+// its work to it is known to check.
+type asksForImport struct{}
+
+func (*asksForImport) AFact() {}
+
+func (*asksForImport) String() string { return "asksForImport" }
 
 func run(pass *analysis.Pass) (any, error) {
 	insp, ok := pass.ResultOf[inspect.Analyzer].(*inspector.Inspector)
@@ -37,9 +46,10 @@ func run(pass *analysis.Pass) (any, error) {
 		}
 	})
 
-	// a create is reported when neither it nor a function of the package it uses returns the error that asks for an import
-	check := func(create *ast.FuncDecl, with string) {
-		seen, checks := map[*ast.FuncDecl]bool{}, false
+	// asks says whether a function, or one it uses, returns the error that asks for an import. One in another package is known by the mark left
+	// on it when that package was read.
+	asks := func(from *ast.FuncDecl) bool {
+		seen, found := map[*ast.FuncDecl]bool{}, false
 
 		var walk func(decl *ast.FuncDecl)
 		walk = func(decl *ast.FuncDecl) {
@@ -51,22 +61,41 @@ func run(pass *analysis.Pass) (any, error) {
 			ast.Inspect(decl.Body, func(n ast.Node) bool {
 				switch n := n.(type) {
 				case *ast.Ident:
-					if used := declared[pass.TypesInfo.Uses[n]]; used != nil {
-						walk(used)
+					used, isFunc := pass.TypesInfo.Uses[n].(*types.Func)
+					if !isFunc {
+						break
+					}
+
+					if same := declared[used.Origin()]; same != nil {
+						walk(same)
+					} else if used.Pkg() != nil && used.Pkg() != pass.Pkg {
+						found = found || pass.ImportObjectFact(used.Origin(), new(asksForImport))
 					}
 
 				case *ast.CallExpr:
 					if fn := astx.CalledFunc(pass, n); fn != nil && (fn.Name() == "ResourceRequiresImport" || strings.HasPrefix(fn.Name(), "ImportAsExists")) {
-						checks = true
+						found = true
 					}
 				}
 
-				return !checks
+				return !found
 			})
 		}
-		walk(create)
+		walk(from)
 
-		if !checks {
+		return found
+	}
+
+	// only a function another package can call needs the mark
+	for fn, decl := range declared {
+		if _, isFunc := fn.(*types.Func); isFunc && decl.Name.IsExported() && asks(decl) {
+			pass.ExportObjectFact(fn, new(asksForImport))
+		}
+	}
+
+	// a create is reported when neither it nor a function it uses asks for the import
+	check := func(create *ast.FuncDecl, with string) {
+		if !asks(create) {
 			pass.Reportf(create.Name.Pos(), "this create never checks whether the resource already exists - look it up first, and when it is there return %s", with)
 		}
 	}

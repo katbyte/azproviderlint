@@ -24,7 +24,7 @@ type CapybaraV0ToV1 struct{}
 
 ## What is checked
 
-In a package named `migration` or `migrations`, every type whose name ends in two versions, such as `V0ToV1`. Its file must end in the same two, in lower case: `_v0_to_v1.go`.
+In a package named `migration` or `migrations`, every type whose name ends in two versions, such as `V0ToV1` or `V0toV1`. Its file must end in the same two, in lower case: `_v0_to_v1.go`.
 
 So one file holds one migration. A type that is not named for two versions is not reported, as nothing says which versions it is for.
 

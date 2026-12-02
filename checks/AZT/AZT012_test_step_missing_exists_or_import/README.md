@@ -46,7 +46,7 @@ data.DataSourceTest(t, []acceptance.TestStep{
 ```
 
 ```text
-step 1 of TestAccThingDataSource_basic checks no values - check what the data source reads, with check.That(data.ResourceName).Key(...)
+step 1 of TestAccThingDataSource_basic checks no values, and no other step does - check what the data source reads, with check.That(data.ResourceName).Key(...)
 step 2 of TestAccThingDataSource_basic is an import step, and a data source has nothing to import - remove it
 ```
 
@@ -91,7 +91,9 @@ data.DataSourceTest(t, []acceptance.TestStep{
 
 ## What is checked
 
-Steps written out in place where a test is run. A test is a data source's when it is run by one of the `DataSourceTest` functions, or its data is built for `data.<type>`. Any other is a resource's.
+Steps written out in place where a test is run. A test is a data source's when its data is built for `data.<type>`, and a resource's when it is built for anything else. Where the data is handed in, a test run by one of the `DataSourceTest` functions is a data source's.
+
+A test built for a resource but run by a `DataSourceTest` function could be either, and is left alone.
 
 ### A resource's test
 
@@ -108,14 +110,14 @@ These are not checked:
 
 ### A data source's test
 
-A step with a `Config` must have a `Check` that looks at a value. A `Check` that is missing, empty, or only asks whether the resource exists in Azure is reported. One value is enough; how many properties are checked is not counted.
+At least one step with a `Config` must have a `Check` that looks at a value. A `Check` that is missing, empty, or only asks whether the resource exists in Azure does not. One value in one step is enough: a step before it may only set things up. When no step looks at one, the last such step is reported.
 
 An import step is reported: `data.ImportStep()` or another helper whose name starts with `Import`, or a step with `ImportState: true`.
 
 These are not checked:
 
 - a step that expects an error, only plans or destroys
-- a `Check` built by a function, which is taken to look at a value
+- a `Check` built by a function, or from a list kept in a variable, which is taken to look at a value
 - steps built by a function
 
 ## Fix

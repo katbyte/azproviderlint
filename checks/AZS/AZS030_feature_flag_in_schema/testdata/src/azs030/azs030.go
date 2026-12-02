@@ -72,6 +72,48 @@ func right() map[string]*pluginsdk.Schema {
 	return args
 }
 
+// the package's other functions are not version flags, and one is made to be used inside a schema
+func notFlags() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
+		"validate": {
+			Type:     pluginsdk.TypeBool,
+			Optional: true,
+			Default:  features.EnhancedValidationEnabled(),
+		},
+
+		"old_name": {
+			Type:       pluginsdk.TypeString,
+			Optional:   true,
+			Deprecated: features.DeprecatedInSixPointOh("`old_name` has been deprecated in favour of `name`"),
+		},
+	}
+}
+
+// a resource is not a property: its schema can be a function with the flag's block in it, and what it does on a change is not the schema
+func resource() *pluginsdk.Resource {
+	return &pluginsdk.Resource{
+		Schema: func() map[string]*pluginsdk.Schema {
+			args := map[string]*pluginsdk.Schema{
+				"version": {Type: pluginsdk.TypeString, Optional: true, Default: "2"},
+			}
+
+			if !features.FivePointOh() {
+				args["version"].Default = "1"
+			}
+
+			return args
+		}(),
+
+		CustomizeDiff: func() error {
+			if !features.SixPointOh() {
+				return nil
+			}
+
+			return nil
+		},
+	}
+}
+
 // a flag used somewhere that is not a schema
 func elsewhere() map[string]bool {
 	return map[string]bool{
