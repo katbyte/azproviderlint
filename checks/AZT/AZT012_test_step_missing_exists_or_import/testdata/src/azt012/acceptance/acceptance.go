@@ -4,12 +4,13 @@ package acceptance
 import "testing"
 
 type TestStep struct {
-	Config      string
-	Check       any
-	ImportState bool
-	ExpectError any
-	PlanOnly    bool
-	Destroy     bool
+	Config            string
+	Check             any
+	ImportState       bool
+	ImportStateVerify bool
+	ExpectError       any
+	PlanOnly          bool
+	Destroy           bool
 }
 
 type TestData struct{ ResourceName string }
@@ -21,6 +22,8 @@ func (TestData) ResourceTest(t *testing.T, r any, steps []TestStep) {}
 func (TestData) ResourceSequentialTest(t *testing.T, r any, steps []TestStep) {}
 
 func (TestData) DataSourceTest(t *testing.T, steps []TestStep) {}
+
+func (TestData) DataSourceTestInSequence(t *testing.T, steps []TestStep) {}
 
 func (TestData) ImportStep(ignore ...string) TestStep { return TestStep{} }
 

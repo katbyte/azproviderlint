@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `AZT012`: a data source's test is now checked too, for steps that check no values or import, with a fix ([#173](https://github.com/katbyte/azproviderlint/pull/173))
 - add rule `AZR027`: write-only values read with `Get` or `HasChange`, which never see them ([#184](https://github.com/katbyte/azproviderlint/pull/184))
 - add rule `AZR017`: long-running SDK calls made without their `ThenPoll` form ([#175](https://github.com/katbyte/azproviderlint/pull/175))
 - add rule `AZS030`: feature flags used inside a schema ([#157](https://github.com/katbyte/azproviderlint/pull/157), [#193](https://github.com/katbyte/azproviderlint/pull/193))
