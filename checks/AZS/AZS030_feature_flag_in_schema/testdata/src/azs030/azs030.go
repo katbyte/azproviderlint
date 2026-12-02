@@ -11,14 +11,14 @@ func flagged() map[string]*pluginsdk.Schema {
 		"version": {
 			Type:     pluginsdk.TypeString,
 			Optional: true,
-			Default: func() any { // want `Default is set by an inline function that turns on features\.FivePointOh\(\) - write what it will be, and set what it is now in one if block after the schema`
+			Default: func() any { // want `Default uses features\.FivePointOh\(\) inside the schema`
 				if !features.FivePointOh() {
 					return "1"
 				}
 
 				return "2"
 			}(),
-			ValidateFunc: func() pluginsdk.SchemaValidateFunc { // want `ValidateFunc is set by an inline function that turns on features\.SixPointOh\(\) - write what it will be, and set what it is now in one if block after the schema`
+			ValidateFunc: func() pluginsdk.SchemaValidateFunc { // want `ValidateFunc uses features\.SixPointOh\(\) inside the schema`
 				if features.SixPointOh() {
 					return validation.StringIsNotEmpty
 				}
@@ -27,7 +27,14 @@ func flagged() map[string]*pluginsdk.Schema {
 			}(),
 		},
 
-		"scaling_enabled": func() *pluginsdk.Schema { // want `"scaling_enabled" is set by an inline function that turns on features\.FivePointOh\(\) - write what it will be, and set what it is now in one if block after the schema`
+		// the flag used straight, with no function around it
+		"size": {
+			Type:     pluginsdk.TypeInt,
+			Optional: true,
+			Computed: !features.FivePointOh(), // want `Computed uses features\.FivePointOh\(\) inside the schema - write what it will be, and set what it is now in one if block after the schema`
+		},
+
+		"scaling_enabled": func() *pluginsdk.Schema { // want `"scaling_enabled" uses features\.FivePointOh\(\) inside the schema`
 			out := &pluginsdk.Schema{Type: pluginsdk.TypeBool, Optional: true}
 			if !features.FivePointOh() {
 				out.Computed = true
@@ -48,7 +55,7 @@ func right() map[string]*pluginsdk.Schema {
 			ValidateFunc: validation.StringIsNotEmpty,
 		},
 
-		// an inline function that turns on no flag
+		// an inline function that uses no flag
 		"size": {
 			Type:     pluginsdk.TypeInt,
 			Optional: true,
@@ -65,7 +72,7 @@ func right() map[string]*pluginsdk.Schema {
 	return args
 }
 
-// a flag turned on inline somewhere that is not a schema
+// a flag used somewhere that is not a schema
 func elsewhere() map[string]bool {
 	return map[string]bool{
 		"five": func() bool { return features.FivePointOh() }(),
