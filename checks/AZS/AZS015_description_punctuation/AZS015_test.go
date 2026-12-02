@@ -191,15 +191,23 @@ func TestAZS015(t *testing.T) {
 		t.Errorf("two places given: got %v", breaksIn)
 	}
 
-	if err := Analyzer.Flags.Set(lineBreakKind, "false"); err != nil || len(breaksIn) > 0 || len(check("The name\nof it.", true)) > 0 {
-		t.Errorf("line-break set to false: still looked for, in %v (%v)", breaksIn, err)
+	if err := Analyzer.Flags.Set(lineBreakKind, "false"); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(breaksIn) > 0 || len(check("The name\nof it.", true)) > 0 {
+		t.Errorf("line-break set to false: still looked for, in %v", breaksIn)
 	}
 
 	if err := Analyzer.Flags.Set(lineBreakKind, "sometimes"); err == nil {
 		t.Error("a place that is not one should be refused")
 	}
 
-	if err := Analyzer.Flags.Set(lineBreakKind, "true"); err != nil || len(check("The name\nof it.", true)) != 1 {
-		t.Errorf("line-break set back to true: not looked for (%v)", err)
+	if err := Analyzer.Flags.Set(lineBreakKind, "true"); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(check("The name\nof it.", true)) != 1 {
+		t.Error("line-break set back to true: not looked for")
 	}
 }
