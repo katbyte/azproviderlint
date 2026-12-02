@@ -88,3 +88,8 @@ Put `//azignore:AZS029 - <reason>` at the end of the reported line, or on the li
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Adding a new Write-Only Attribute: Updating the Resource Schema](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-write-only-attribute.md#updating-the-resource-schema)
+- Terraform plugin docs: [Write-only Arguments: Best Practices](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources/write-only-arguments#best-practices)

@@ -81,3 +81,10 @@ return fmt.Errorf("creating %s: %s", id, err) //azignore:AZP008 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Working with Errors: Notes](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-errors.md#notes)
+- azurerm contributor guide: [New Resource: Step 4: Scaffold an empty/new Resource](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-resource.md#step-4-scaffold-an-emptynew-resource)
+- Go: [Go Code Review Comments: Error Strings](https://go.dev/wiki/CodeReviewComments#error-strings)
+- Go: [`fmt.Errorf`](https://pkg.go.dev/fmt#Errorf)

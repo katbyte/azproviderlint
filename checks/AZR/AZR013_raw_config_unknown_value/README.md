@@ -54,3 +54,9 @@ if rules.IsNull() || rules.LengthInt() == 0 { //azignore:AZR013 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Best Practices: Consider the use of GetRawConfig() in CustomizeDiff to handle known-after-apply values](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/best-practices.md#consider-the-use-of-getrawconfig-in-customizediff-to-handle-known-after-apply-values)
+- Terraform plugin docs: [Resources - Customizing Differences](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources/customizing-differences)
+- Terraform plugin docs: [Terraform data concepts: Unknown values](https://developer.hashicorp.com/terraform/plugin/framework/handling-data/terraform-concepts#unknown-values)

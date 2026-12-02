@@ -31,3 +31,7 @@ return metadata.MarkAsGone(id) //azignore:AZD002 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [New Data Source: Step 4: Scaffold an empty/new Data Source](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-data-source.md#step-4-scaffold-an-emptynew-data-source)

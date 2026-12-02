@@ -47,3 +47,7 @@ return client.Things.DeleteThenPoll(ctx, id) //azignore:AZT011 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- Go: [`context.WithTimeout`](https://pkg.go.dev/context#WithTimeout)
