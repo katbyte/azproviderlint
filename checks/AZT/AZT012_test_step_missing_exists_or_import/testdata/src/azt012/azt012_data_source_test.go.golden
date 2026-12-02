@@ -1,18 +1,19 @@
-package azt015
+package azt012
 
 import (
 	"testing"
 
-	"azt015/acceptance"
-	"azt015/check"
+	"azt012/acceptance"
+	"azt012/check"
 )
 
 type ExampleDataSource struct{}
 
 func (ExampleDataSource) basic(data acceptance.TestData) string { return "" }
 
-func checks() acceptance.TestCheckFunc { return nil }
+func checks() any { return nil }
 
+// a data source has nothing to import
 func TestAccExampleDataSource_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "data.azurerm_example", "test")
 	r := ExampleDataSource{}
@@ -25,7 +26,6 @@ func TestAccExampleDataSource_basic(t *testing.T) {
 				check.That(data.ResourceName).Key("example_optional_string").Exists(),
 			),
 		},
-		data.ImportStep(), // want `a data source has nothing to import - remove the import step`
 	})
 }
 
@@ -34,20 +34,20 @@ func TestAccExampleDataSource_unchecked(t *testing.T) {
 	r := ExampleDataSource{}
 
 	data.DataSourceTestInSequence(t, []acceptance.TestStep{
-		{ // want `this step of a data source's test checks no values - check what it reads, with check\.That\(data\.ResourceName\)\.Key\(\.\.\.\)`
+		{ // want `step 1 of TestAccExampleDataSource_unchecked checks no values - check what the data source reads, with check\.That\(data\.ResourceName\)\.Key\(\.\.\.\)`
 			Config: r.basic(data),
 		},
-		{ // want `this step of a data source's test checks no values`
+		{ // want `step 2 of TestAccExampleDataSource_unchecked checks no values`
 			Config: r.basic(data),
 			Check:  acceptance.ComposeTestCheckFunc(),
 		},
-		{ // want `this step of a data source's test checks no values`
+		{ // want `step 3 of TestAccExampleDataSource_unchecked checks no values`
 			Config: r.basic(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
 			),
 		},
-		{ // want `a data source has nothing to import - remove the import step`
+		{ // want `step 4 of TestAccExampleDataSource_unchecked is an import step, and a data source has nothing to import - remove it`
 			Config:            r.basic(data),
 			ImportState:       true,
 			ImportStateVerify: true,
@@ -75,15 +75,26 @@ func TestAccExampleDataSource_unchecked(t *testing.T) {
 	})
 }
 
-// a resource's test is another check's to read
-func TestAccExample_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, "azurerm_example", "test")
+// a data source run with the resource's runner is still a data source, by what its data is built for
+func TestAccExampleLookup_basic(t *testing.T) {
+	data := acceptance.BuildTestData(t, "data.azurerm_example", "test")
+	r := ExampleDataSource{}
 
-	data.ResourceTest(t, ExampleDataSource{}, []acceptance.TestStep{
-		{
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{ // want `step 1 of TestAccExampleLookup_basic checks no values`
+			Config: r.basic(data),
+		},
+	})
+}
+
+// a data source's test is read whatever its function is called
+func testAccExampleDataSource_inSequence(t *testing.T) {
+	data := acceptance.BuildTestData(t, "data.azurerm_example", "test")
+
+	data.DataSourceTest(t, []acceptance.TestStep{
+		{ // want `step 1 of testAccExampleDataSource_inSequence checks no values`
 			Config: ExampleDataSource{}.basic(data),
 		},
-		data.ImportStep(),
 	})
 }
 
