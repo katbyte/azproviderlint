@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `AZP008`: a message that starts with `failed` or `error` is now reported too ([#170](https://github.com/katbyte/azproviderlint/pull/170))
 - add rule `AZR022`: reads that save the location as the API returned it, with a fix ([#174](https://github.com/katbyte/azproviderlint/pull/174))
 - add rule `AZR024`: resource creates that never check whether the resource already exists ([#181](https://github.com/katbyte/azproviderlint/pull/181))
 - add rule `AZR025`: reads of a resource with an identity that never set the identity ([#182](https://github.com/katbyte/azproviderlint/pull/182))
