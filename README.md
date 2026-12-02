@@ -152,6 +152,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 
 | Rule | Description |
 |------|-------------|
+| [AZM001](checks/AZM/AZM001_migration_schema_extra_fields) | a state migration's schema must keep only what shape old state was |
 | [AZM004](checks/AZM/AZM004_migration_file_name) | a state migration's file must be named for the versions it goes between |
 
 ### AZN - Naming Conventions
