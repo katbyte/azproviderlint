@@ -62,3 +62,8 @@ A wrong `SchemaVersion` is set to one more than the last migration. The other re
 Put `//azignore:AZM003 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [State Migrations: Walkthrough for adding a state migration](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-state-migrations.md#walkthrough-for-adding-a-state-migration)
+- Terraform plugin docs: [Resources - State Migration](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources/state-migration)
