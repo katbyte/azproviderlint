@@ -85,3 +85,8 @@ Put `//azignore:AZT012 - <reason>` at the end of the step's first line, or on th
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Acceptance Testing: Import Step](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-acceptance-testing.md#import-step)
+- Terraform plugin docs: [Testing Patterns: Import mode](https://developer.hashicorp.com/terraform/plugin/sdkv2/best-practices/testing#import-mode-verify-that-import-and-create-produce-the-same-state)

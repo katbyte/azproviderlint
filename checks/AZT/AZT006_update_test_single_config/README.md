@@ -64,3 +64,8 @@ func TestAccThing_update(t *testing.T) { //azignore:AZT006 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Acceptance Testing: Example - Resource - Update](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-acceptance-testing.md#example---resource---update)
+- Terraform plugin docs: [Testing Patterns: Update test](https://developer.hashicorp.com/terraform/plugin/sdkv2/best-practices/testing#update-test-verify-configuration-changes)
