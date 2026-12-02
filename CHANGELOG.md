@@ -1,4 +1,4 @@
-## Unreleased
+## v0.20.0 (2026-12-02)
 
 - add rule `AZS035`: text properties named for a secret, such as a password, key or connection string, that are not sensitive ([#162](https://github.com/katbyte/azproviderlint/pull/162), [#195](https://github.com/katbyte/azproviderlint/pull/195))
 - `AZT012`: a data source's test is now checked too, for a test that checks no values or has an import step, with a fix ([#173](https://github.com/katbyte/azproviderlint/pull/173), [#194](https://github.com/katbyte/azproviderlint/pull/194), [#195](https://github.com/katbyte/azproviderlint/pull/195))
