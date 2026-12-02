@@ -1,4 +1,4 @@
-# AZG016 - an error must not be printed where it is nil
+# AZG016 - an error must not be printed when it is nil
 
 AZG016 reports an error put into a message at a place where it can be nil. The user would see `retrieving Thing: <nil>` and learn nothing about what went wrong.
 

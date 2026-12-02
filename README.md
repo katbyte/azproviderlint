@@ -51,7 +51,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZG010](checks/AZG/AZG010_unneeded_import_alias) | drop import aliases that are not needed |
 | [AZG014](checks/AZG/AZG014_forbidden_package_import) | a package may only be imported by the packages allowed to, directly or through another package |
 | [AZG015](checks/AZG/AZG015_forbidden_type_use) | a type may only be used by the packages allowed to |
-| [AZG016](checks/AZG/AZG016_nil_error_printed) | an error must not be printed where it is nil |
+| [AZG016](checks/AZG/AZG016_nil_error_printed) | an error must not be printed when it is nil |
 
 ### AZP - Provider-Wide Conventions
 
