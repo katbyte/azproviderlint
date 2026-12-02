@@ -49,3 +49,9 @@ stateConf := &pluginsdk.StateChangeConf{ //azignore:AZR007 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [New Resource: Step 4: Scaffold an empty/new Resource](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-resource.md#step-4-scaffold-an-emptynew-resource)
+- Terraform plugin docs: [Retries and Customizable Timeouts: StateChangeConf](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources/retries-and-customizable-timeouts#statechangeconf)
+- go-azure-sdk: [the `pollers` package](https://pkg.go.dev/github.com/hashicorp/go-azure-sdk/sdk/client/pollers)

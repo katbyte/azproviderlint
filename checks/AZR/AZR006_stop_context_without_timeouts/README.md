@@ -43,3 +43,7 @@ ctx := meta.(*clients.Client).StopContext //azignore:AZR006 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Best Practices: Client & Package Dependencies](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/best-practices.md#client--package-dependencies)

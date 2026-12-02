@@ -26,6 +26,12 @@ func wording(id thingId, name string, count int, err error) error {
 	_ = fmt.Errorf("expanding `pool`: +%v", err)   // want `error message has \+%v, with the plus on the wrong side - use %\+v`
 	_ = fmt.Errorf("expanding `pool`: +%v", name)  // want `error message has \+%v, with the plus on the wrong side - use %\+v`
 
+	_ = fmt.Errorf("failed updating thing: %+v", err)   // want `error message starts with "failed" - start with "updating"`
+	_ = fmt.Errorf("Error creating %s: %+v", id, err)   // want `error message starts with "Error" - start with "creating"`
+	_ = fmt.Errorf("failed to update %s: %+v", id, err) // want `error message starts with "failed" - start with what was being done, as in "updating"`
+	_ = errors.New("error: no name was given")          // want `error message starts with "error" - start with what was being done, as in "updating"`
+	_ = fmt.Errorf("Failed during %s: %+v", name, err)  // want `error message starts with "Failed" - start with what was being done, as in "updating"`
+
 	// a message that is not one plain string is reported as a whole, with no fix
 	_ = fmt.Errorf(prefix+" %s: %s", id, err)  // want `error is printed with %s`
 	_ = fmt.Errorf("creating \"it\": %v", err) // want `error is printed with %v`
@@ -37,6 +43,11 @@ func fine(id thingId, name string, names []string, width int, err error) error {
 	_ = fmt.Errorf("creating %s: %+v", id, err)
 	_ = fmt.Errorf("creating `%s`: %+v", name, err)
 	_ = errors.New("`zones` cannot be set with `availability_set_id`")
+
+	// a word that only starts the same, and the lead-in an internal error is given
+	_ = errors.New("errors were found in the config")
+	_ = fmt.Errorf("failover of %s: %+v", id, err)
+	_ = errors.New("internal-error: context had no deadline")
 
 	// %w prints the same, and keeps the error for the code that gets the message
 	_ = fmt.Errorf("creating %s: %w", id, err)

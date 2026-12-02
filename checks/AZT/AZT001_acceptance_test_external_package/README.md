@@ -29,3 +29,8 @@ package compute //azignore:AZT001 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Acceptance Testing: Test Package](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-acceptance-testing.md#test-package)
+- Go: [go command: Test packages](https://pkg.go.dev/cmd/go#hdr-Test_packages)

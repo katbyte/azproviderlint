@@ -51,6 +51,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZG010](checks/AZG/AZG010_unneeded_import_alias) | drop import aliases that are not needed |
 | [AZG014](checks/AZG/AZG014_forbidden_package_import) | a package may only be imported by the packages allowed to, directly or through another package |
 | [AZG015](checks/AZG/AZG015_forbidden_type_use) | a type may only be used by the packages allowed to |
+| [AZG016](checks/AZG/AZG016_nil_error_printed) | an error must not be printed where it is nil |
 
 ### AZP - Provider-Wide Conventions
 
@@ -85,6 +86,9 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZR015](checks/AZR/AZR015_create_callback_missing_identity) | the create callback of a resource with an identity must set the identity too |
 | [AZR016](checks/AZR/AZR016_update_returns_after_one_change) | an update must not return after handling one changed property while others are still to be looked at |
 | [AZR017](checks/AZR/AZR017_long_running_call_not_polled) | a long-running SDK call must use its ThenPoll form when it has one |
+| [AZR022](checks/AZR/AZR022_read_location_not_normalised) | a read must normalise the location it saves |
+| [AZR024](checks/AZR/AZR024_create_missing_existing_check) | a resource's create must check for an existing resource |
+| [AZR025](checks/AZR/AZR025_read_identity_not_set) | the read of a resource with an identity must set the identity |
 
 ### AZD - Data Sources
 
@@ -120,6 +124,8 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZS024](checks/AZS/AZS024_string_missing_validation) | string properties must be validated |
 | [AZS025](checks/AZS/AZS025_number_missing_validation) | number properties must be validated |
 | [AZS029](checks/AZS/AZS029_write_only_property_wiring) | a write-only property must be tied to its version and to the property it stands in for |
+| [AZS030](checks/AZS/AZS030_feature_flag_in_schema) | a feature flag must not be used inside a schema |
+| [AZS036](checks/AZS/AZS036_removed_property_field_not_tagged) | a deprecated property's model field must be tagged `removedInNextMajorVersion` |
 
 ### AZC - Clients & SDK Usage
 
@@ -143,6 +149,15 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT011](checks/AZT/AZT011_test_callback_poll_without_deadline) | a test callback must give its context a deadline before polling with it |
 | [AZT012](checks/AZT/AZT012_test_step_missing_exists_or_import) | each step of a resource's test must check the resource exists and be followed by an import step |
 | [AZT013](checks/AZT/AZT013_test_resource_struct_name) | an acceptance test's resource struct must be named after the resource |
+
+### AZM - State Migrations
+
+| Rule | Description |
+|------|-------------|
+| [AZM001](checks/AZM/AZM001_migration_schema_extra_fields) | a state migration's schema must keep only what shape old state was |
+| [AZM002](checks/AZM/AZM002_migration_schema_not_written_out) | a state migration's schema must be written out, not built from a function or a feature flag |
+| [AZM003](checks/AZM/AZM003_schema_version_not_after_last_migration) | a resource's schema version must be one more than its last state migration |
+| [AZM004](checks/AZM/AZM004_migration_file_name) | a state migration's file must be named for the versions it goes between |
 
 ### AZN - Naming Conventions
 
