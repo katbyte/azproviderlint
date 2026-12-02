@@ -65,3 +65,7 @@ None is offered. Moving the parts into a block changes how the resource reads an
 Put `//azignore:AZN004 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Schema Design Considerations: SKU fields](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/schema-design-considerations.md#sku-fields)
