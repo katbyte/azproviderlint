@@ -58,3 +58,7 @@ None is offered. The name is also used wherever the property is read and set, in
 Put `//azignore:AZN007 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Property Naming: Resource ID Reference](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-naming.md#resource-id-reference)
