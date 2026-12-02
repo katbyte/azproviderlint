@@ -1,6 +1,6 @@
-# AZS030 - a schema must not turn on a feature flag inside an inline function
+# AZS030 - a feature flag must not be used inside a schema
 
-AZS030 reports a schema field or property whose value comes from a function written and called in place to turn on a feature flag.
+AZS030 reports a schema field or property whose value uses a feature flag.
 
 Flags handled that way end up scattered through the schema. Written once, in one block after the schema, the old behaviour is deleted whole when the flag goes.
 
@@ -21,7 +21,7 @@ Flags handled that way end up scattered through the schema. Written once, in one
 ```
 
 ```text
-Default is set by an inline function that turns on features.FivePointOh() - write what it will be, and set what it is now in one if block after the schema
+Default uses features.FivePointOh() inside the schema - write what it will be, and set what it is now in one if block after the schema
 ```
 
 ## Passing Code
@@ -44,12 +44,14 @@ return args
 
 ## What is checked
 
-A function written and called in place, as the value of:
+The value of:
 
 - a field of a plugin SDK schema or a framework attribute, such as `Default` or `ValidateFunc`
 - a property in a map of them
 
-It is reported when its body calls a function from a package named `features`. An inline function that turns on no flag is not reported.
+It is reported when it calls a function from a package named `features`, straight (`Computed: !features.FivePointOh()`) or inside a function written and called in place. An inline function that uses no flag is not reported.
+
+A flag used after the schema, in the block that sets what it is now, is where it belongs.
 
 Nothing in a package named `migration` or `migrations` is checked.
 

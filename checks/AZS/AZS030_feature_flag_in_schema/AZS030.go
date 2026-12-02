@@ -1,4 +1,4 @@
-// Package AZS030 defines an analyzer that reports a schema that turns on a feature flag inside an inline function.
+// Package AZS030 defines an analyzer that reports a feature flag used inside a schema.
 package AZS030
 
 import (
@@ -14,12 +14,12 @@ import (
 	"golang.org/x/tools/go/ast/inspector"
 )
 
-// Analyzer checks a schema for a field or property whose value comes from a function written and called in place to turn on a feature flag: the
+// Analyzer checks a schema for a field or property whose value uses a feature flag, straight or through a function written and called in place: the
 // flag's two sides end up scattered through the schema, where one block after it could be deleted whole when the flag goes.
 var Analyzer = &analysis.Analyzer{
 	Name:     "AZS030",
-	Doc:      "check that a schema does not turn on a feature flag inside an inline function",
-	URL:      "https://github.com/katbyte/azproviderlint/blob/main/checks/AZS/AZS030_schema_inline_feature_flag/README.md",
+	Doc:      "check that a feature flag is not used inside a schema",
+	URL:      "https://github.com/katbyte/azproviderlint/blob/main/checks/AZS/AZS030_feature_flag_in_schema/README.md",
 	Requires: []*analysis.Analyzer{inspect.Analyzer},
 	Run:      run,
 }
@@ -35,16 +35,6 @@ func run(pass *analysis.Pass) (any, error) {
 	insp.Preorder([]ast.Node{(*ast.KeyValueExpr)(nil)}, func(n ast.Node) {
 		kv, isPair := n.(*ast.KeyValueExpr)
 		if !isPair {
-			return
-		}
-
-		call, isCall := ast.Unparen(kv.Value).(*ast.CallExpr)
-		if !isCall {
-			return
-		}
-
-		inline, isInline := ast.Unparen(call.Fun).(*ast.FuncLit)
-		if !isInline {
 			return
 		}
 
@@ -70,11 +60,16 @@ func run(pass *analysis.Pass) (any, error) {
 			return
 		}
 
+		// a block written out as the value has fields of its own, each looked at in its turn
 		flag := ""
-		ast.Inspect(inline.Body, func(n ast.Node) bool {
+		ast.Inspect(kv.Value, func(n ast.Node) bool {
+			if _, isBlock := n.(*ast.CompositeLit); isBlock || flag != "" {
+				return false
+			}
+
 			inner, isCall := n.(*ast.CallExpr)
-			if !isCall || flag != "" {
-				return flag == ""
+			if !isCall {
+				return true
 			}
 
 			if fn := astx.CalledFunc(pass, inner); fn != nil && fn.Pkg() != nil && fn.Pkg().Name() == "features" {
@@ -87,7 +82,7 @@ func run(pass *analysis.Pass) (any, error) {
 			return
 		}
 
-		pass.Reportf(kv.Value.Pos(), "%s is set by an inline function that turns on %s - write what it will be, and set what it is now in one if block after the schema", what, flag)
+		pass.Reportf(kv.Value.Pos(), "%s uses %s inside the schema - write what it will be, and set what it is now in one if block after the schema", what, flag)
 	})
 
 	return nil, nil
