@@ -80,3 +80,7 @@ Put `//azignore:AZS021 - <reason>` at the end of the reported line, or on the li
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Schema Design Considerations: Flattening nested properties](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/schema-design-considerations.md#flattening-nested-properties)
