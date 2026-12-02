@@ -45,3 +45,7 @@ None is offered. Moving to another API version changes the types and often the b
 Put `//azignore:AZP010 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [ARM API Versions: Avoid mixing API versions within the same service](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-api-version.md#avoid-mixing-api-versions-within-the-same-service)
