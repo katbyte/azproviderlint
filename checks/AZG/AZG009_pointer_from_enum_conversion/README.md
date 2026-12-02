@@ -35,3 +35,7 @@ return string(pointer.From(input)) //azignore:AZG009 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- go-azure-helpers: [`pointer.FromEnum`](https://pkg.go.dev/github.com/hashicorp/go-azure-helpers/lang/pointer#FromEnum)

@@ -1,0 +1,50 @@
+package migration
+
+import (
+	"azm001/pluginsdk"
+)
+
+type CapybaraV0ToV1 struct{}
+
+func (CapybaraV0ToV1) Schema() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
+		"name": {
+			Type:     pluginsdk.TypeString,
+			Required: true,
+		},
+
+		"cuteness": {
+			Type:     pluginsdk.TypeInt,
+			Optional: true,
+		},
+
+		// what shape it was is all that is kept
+		"pet_names": {
+			Type:     pluginsdk.TypeList,
+			Optional: true,
+			Computed: true,
+			Elem: &pluginsdk.Schema{
+				Type: pluginsdk.TypeString,
+			},
+		},
+
+		"burrow": {
+			Type:       pluginsdk.TypeSet,
+			Optional:   true,
+			ConfigMode: pluginsdk.SchemaConfigModeAttr,
+			Set:        hash,
+			Elem: &pluginsdk.Resource{
+				Schema: map[string]*pluginsdk.Schema{
+					"depth": {Type: pluginsdk.TypeInt, Optional: true}, // want `a state migration's schema does not need ConflictsWith - remove it`
+
+					"height": {
+						Type:     pluginsdk.TypeInt,
+						Optional: true,
+					},
+				},
+			},
+		},
+	}
+}
+
+func hash(any) int { return 0 }

@@ -27,3 +27,7 @@ To ignore only this check on a line — leaving any other azproviderlint checks 
 ```go
 const doc = "https://learn.microsoft.com/en-us/azure/aks/" //azignore:AZP001 - <reason>
 ```
+
+## Reference
+
+- Microsoft Learn contributor guide: [How to use links in documentation: Links from one article to another](https://learn.microsoft.com/contribute/content/how-to-write-links#links-from-one-article-to-another)
