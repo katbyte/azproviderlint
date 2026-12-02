@@ -25,8 +25,8 @@ var Analyzer = &analysis.Analyzer{
 	Run:      run,
 }
 
-// versions are the two versions a state migration's type is named for, as in CapybaraV0ToV1.
-var versions = regexp.MustCompile(`V(\d+)ToV(\d+)$`)
+// versions are the two versions a state migration's type is named for, as in CapybaraV0ToV1; some are written V0toV1.
+var versions = regexp.MustCompile(`V(\d+)[Tt]oV(\d+)$`)
 
 func run(pass *analysis.Pass) (any, error) {
 	insp, ok := pass.ResultOf[inspect.Analyzer].(*inspector.Inspector)

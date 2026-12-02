@@ -35,7 +35,7 @@ In a resource that is not typed, the error is `tf.ImportAsExistsError("azurerm_t
 
 ## What is checked
 
-The create of every resource, typed or not, including a function that serves as both create and update. It passes when it, or a function of the same package it uses, calls `ResourceRequiresImport` or a function whose name starts with `ImportAsExists`.
+The create of every resource, typed or not, including a function that serves as both create and update. It passes when it, or a function it uses, calls `ResourceRequiresImport` or a function whose name starts with `ImportAsExists`. That function can be in another package of the provider, such as a helper several resources share.
 
 Only that the call is there is checked. Whether it sits inside the check of the overwrite feature flag is AZR012's to say.
 

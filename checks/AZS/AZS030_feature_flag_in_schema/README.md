@@ -49,9 +49,11 @@ The value of:
 - a field of a plugin SDK schema or a framework attribute, such as `Default` or `ValidateFunc`
 - a property in a map of them
 
-It is reported when it calls a function from a package named `features`, straight (`Computed: !features.FivePointOh()`) or inside a function written and called in place. An inline function that uses no flag is not reported.
+It is reported when it calls a version flag, straight (`Computed: !features.FivePointOh()`) or inside a function written and called in place. A version flag is a function in a package named `features` that answers yes or no and whose name ends in `PointOh`. An inline function that uses no flag is not reported.
 
 A flag used after the schema, in the block that sets what it is now, is where it belongs.
+
+Not reported: the `features` package's other functions, such as a setting or `features.DeprecatedInSixPointOh(...)`; and the fields of a resource itself, such as `CustomizeDiff`, which are not its schema.
 
 Nothing in a package named `migration` or `migrations` is checked.
 

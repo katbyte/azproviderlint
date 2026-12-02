@@ -57,6 +57,16 @@ func misfiled() sdk.StateUpgradeData {
 	}
 }
 
+func misfiledSmallTo() sdk.StateUpgradeData {
+	return sdk.StateUpgradeData{
+		SchemaVersion: two,
+		Upgraders: map[int]pluginsdk.StateUpgrade{
+			0: migration.OtterV1toV2{}, // want `OtterV1toV2 is registered as the state migration from version 0 - register it under 1`
+			1: migration.Legacy{},
+		},
+	}
+}
+
 // migrations before the first one kept may have been dropped
 func dropped() sdk.StateUpgradeData {
 	return sdk.StateUpgradeData{

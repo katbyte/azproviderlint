@@ -105,13 +105,30 @@ func run(pass *analysis.Pass) (any, error) {
 		pass.Report(d)
 	}
 
-	for decl, step := range lifecycle.Funcs(pass, insp) {
-		if step != lifecycle.Read {
-			continue
+	declared := map[types.Object]*ast.FuncDecl{}
+	insp.Preorder([]ast.Node{(*ast.FuncDecl)(nil)}, func(n ast.Node) {
+		if decl, isDecl := n.(*ast.FuncDecl); isDecl && decl.Body != nil {
+			declared[pass.TypesInfo.Defs[decl.Name]] = decl
 		}
+	})
 
-		ast.Inspect(decl.Body, func(n ast.Node) bool {
+	// a read, and each function of the package it uses: what a read saves is often set in a flatten function it hands the response to
+	var reads []*ast.FuncDecl
+	seen := map[*ast.FuncDecl]bool{}
+	for decl, step := range lifecycle.Funcs(pass, insp) {
+		if step == lifecycle.Read && !seen[decl] {
+			reads, seen[decl] = append(reads, decl), true
+		}
+	}
+
+	for i := 0; i < len(reads); i++ {
+		ast.Inspect(reads[i].Body, func(n ast.Node) bool {
 			switch n := n.(type) {
+			case *ast.Ident:
+				if used := declared[pass.TypesInfo.Uses[n]]; used != nil && !seen[used] {
+					reads, seen[used] = append(reads, used), true
+				}
+
 			case *ast.CallExpr:
 				// d.Set("location", ...)
 				if fn := astx.CalledFunc(pass, n); fn == nil || fn.Name() != "Set" || len(n.Args) != 2 {

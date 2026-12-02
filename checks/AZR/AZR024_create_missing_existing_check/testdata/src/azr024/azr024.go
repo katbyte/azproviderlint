@@ -3,6 +3,7 @@ package azr024
 import (
 	"context"
 
+	"azr024/helpers"
 	"azr024/pluginsdk"
 	"azr024/response"
 	"azr024/sdk"
@@ -70,7 +71,7 @@ func requireNew() error { return tf.ImportAsExistsError("azurerm_thing", "id") }
 
 type ThingResource struct{}
 
-func (ThingResource) Create() sdk.ResourceFunc {
+func (ThingResource) Create() sdk.ResourceFunc { // want Create:"asksForImport"
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error {
 			existing, err := get()
@@ -98,4 +99,32 @@ func (OtherResource) Create() sdk.ResourceFunc { // want `this create never chec
 	return sdk.ResourceFunc{
 		Func: func(ctx context.Context, metadata sdk.ResourceMetaData) error { return send() },
 	}
+}
+
+// a create handed whole to a function in another package checks when that function does
+func resourceVariable() *pluginsdk.Resource {
+	return &pluginsdk.Resource{
+		Create: resourceVariableCreate,
+	}
+}
+
+func resourceVariableCreate(d *pluginsdk.ResourceData, meta any) error {
+	return helpers.CreateVariable("bool")
+}
+
+func resourceUnchecked() *pluginsdk.Resource {
+	return &pluginsdk.Resource{
+		Create: resourceUncheckedCreate,
+	}
+}
+
+func resourceUncheckedCreate(d *pluginsdk.ResourceData, meta any) error { // want `this create never checks whether the resource already exists`
+	return helpers.CreateUnchecked("bool")
+}
+
+// and so does one built on a type the family of resources shares
+type AssignmentResource struct{ base helpers.Base }
+
+func (r AssignmentResource) Create() sdk.ResourceFunc { // want Create:"asksForImport"
+	return r.base.CreateFunc("azurerm_assignment")
 }

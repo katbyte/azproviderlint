@@ -90,3 +90,25 @@ func (ThingResource) Create() sdk.ResourceFunc {
 		},
 	}
 }
+
+// what a read saves is often set in a function it hands the response to
+func resourceFlattened() *pluginsdk.Resource {
+	return &pluginsdk.Resource{
+		Read: resourceFlattenedRead,
+	}
+}
+
+func resourceFlattenedRead(d *pluginsdk.ResourceData, meta any) error {
+	return flatten(d, get())
+}
+
+func flatten(d *pluginsdk.ResourceData, model apiModel) error {
+	d.Set("location", model.HomeLocation) // want `location is saved as the API returned it - normalise it with location\.Normalize`
+
+	return nil
+}
+
+// a function no read uses is not followed
+func unused(d *pluginsdk.ResourceData) {
+	d.Set("location", get().HomeLocation)
+}
