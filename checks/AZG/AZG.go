@@ -16,6 +16,7 @@ import (
 	AZG010 "github.com/katbyte/azproviderlint/checks/AZG/AZG010_unneeded_import_alias"
 	AZG014 "github.com/katbyte/azproviderlint/checks/AZG/AZG014_forbidden_package_import"
 	AZG015 "github.com/katbyte/azproviderlint/checks/AZG/AZG015_forbidden_type_use"
+	AZG016 "github.com/katbyte/azproviderlint/checks/AZG/AZG016_nil_error_printed"
 )
 
 // Checks contains all AZG (general Go style & readability) analyzers.
@@ -32,4 +33,5 @@ var Checks = []*analysis.Analyzer{
 	AZG010.Analyzer,
 	AZG014.Analyzer,
 	AZG015.Analyzer,
+	AZG016.Analyzer,
 }
