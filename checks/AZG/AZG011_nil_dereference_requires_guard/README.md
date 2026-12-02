@@ -79,3 +79,8 @@ d.Set("name", model.Properties.Name) //azignore:AZG011 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Extending a Resource: Read function](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-fields-to-resource.md#read-function)
+- Go: [The Go Programming Language Specification: Address operators](https://go.dev/ref/spec#Address_operators)
