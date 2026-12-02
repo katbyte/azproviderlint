@@ -19,6 +19,7 @@ import (
 	AZR014 "github.com/katbyte/azproviderlint/checks/AZR/AZR014_id_parser_error_wrapped"
 	AZR015 "github.com/katbyte/azproviderlint/checks/AZR/AZR015_create_callback_missing_identity"
 	AZR016 "github.com/katbyte/azproviderlint/checks/AZR/AZR016_update_returns_after_one_change"
+	AZR024 "github.com/katbyte/azproviderlint/checks/AZR/AZR024_create_missing_existing_check"
 	AZR025 "github.com/katbyte/azproviderlint/checks/AZR/AZR025_read_identity_not_set"
 )
 
@@ -39,5 +40,6 @@ var Checks = []*analysis.Analyzer{
 	AZR014.Analyzer,
 	AZR015.Analyzer,
 	AZR016.Analyzer,
+	AZR024.Analyzer,
 	AZR025.Analyzer,
 }
