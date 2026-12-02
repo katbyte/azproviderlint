@@ -77,3 +77,9 @@ name := "hello" //azignore:AZG002 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Best Practices: Pointer Helpers](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/best-practices.md#pointer-helpers)
+- Go: [Go 1.26 release notes: Changes to the language](https://go.dev/doc/go1.26#language)
+- go-azure-helpers: [`pointer.To`](https://pkg.go.dev/github.com/hashicorp/go-azure-helpers/lang/pointer#To)

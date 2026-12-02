@@ -29,7 +29,7 @@ var Analyzer = &analysis.Analyzer{
 }
 
 // each kind of wording can be switched off on its own
-var capital, contraction bool
+var capital, contraction, failed bool
 
 // errorVerb is how the error underneath is printed, and quote how a value is put in quotes; none for either leaves it alone
 var errorVerb, quote string
@@ -49,6 +49,7 @@ func init() {
 		return nil
 	})
 	Analyzer.Flags.StringVar(&errorVerb, "error-verb", inFull, "how an error is printed: %+v, %w, %v, %s or none; %w is always allowed, as it prints the same and keeps the error")
+	Analyzer.Flags.BoolVar(&failed, "failed", true, "report a message that starts with failed or error (false leaves it alone)")
 	Analyzer.Flags.BoolVar(&contraction, "contraction", true, "report a contraction such as can't (false leaves it alone)")
 	Analyzer.Flags.StringVar(&quote, "quoted-error", "backticks", "how a value in a message is put in quotes: backticks, %q or none")
 }
@@ -59,6 +60,10 @@ var written = map[string]string{"can't": "cannot", "won't": "will not", "don't":
 // opening is the word a message starts with when that is a capital and then only small letters, which leaves alone a short form such as ID or
 // IPv4 and a name from the code such as DecodeDiff.
 var opening = regexp.MustCompile(`^([A-Z][a-z']+)(?:\W|$)`)
+
+// failing is a message that starts by saying it failed, and the word for what was being done when that comes next: "failed updating", "error
+// creating". A word that ends the same and is not something being done is left out.
+var failing = regexp.MustCompile(`^(?i)(failed|error)\b(?:\s+([a-z]+ing)\b)?`)
 
 var contracted = regexp.MustCompile(`(?i)\b(?:[a-z]+n't|it's)\b`)
 
@@ -115,9 +120,22 @@ func run(pass *analysis.Pass) (any, error) {
 			pass.Report(d)
 		}
 
-		// an error is read after what it happened in, as in "creating Thing: expected a name"
+		// an error is read after what it happened in, as in "creating Thing: expected a name", so one that starts by saying it failed says so twice
+		lead := failing.FindStringSubmatchIndex(text)
+		if !failed {
+			lead = nil
+		}
+
+		switch {
+		case len(lead) == 6 && lead[4] >= 0 && !slices.Contains([]string{"during", "string", "thing", "nothing", "something", "anything"}, strings.ToLower(text[lead[4]:lead[5]])):
+			report(0, lead[4], "error message starts with \""+text[lead[2]:lead[3]]+"\" - start with \""+text[lead[4]:lead[5]]+"\"", "start with what was being done", "")
+
+		case len(lead) == 6:
+			report(0, lead[3], "error message starts with \""+text[lead[2]:lead[3]]+"\" - start with what was being done, as in \"updating\"", "", "")
+		}
+
 		// a contraction that starts a message is written out in lower case below, in one fix
-		if word := opening.FindStringSubmatch(text); capital && word != nil && !slices.Contains(names, word[1]) && written[strings.ToLower(word[1])] == "" {
+		if word := opening.FindStringSubmatch(text); capital && len(lead) != 6 && word != nil && !slices.Contains(names, word[1]) && written[strings.ToLower(word[1])] == "" {
 			report(0, len(word[1]), "error message starts with a capital - write \""+strings.ToLower(word[1])+"\"", "start it in lower case", strings.ToLower(word[1]))
 		}
 

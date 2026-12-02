@@ -44,3 +44,7 @@ d.SetId(*read.ID) //azignore:AZR001 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Resource IDs: Normalizing Resource IDs Before Setting Into State](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-resource-ids.md#normalizing-resource-ids-before-setting-into-state)

@@ -72,3 +72,7 @@ Description: "The name. **Note:** it cannot be changed.", //azignore:AZS018 - <r
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Provider Documentation Standards: Notes](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-documentation-standards.md#notes)
