@@ -146,6 +146,12 @@ func TestAccExample_withDataSource(t *testing.T) {
 			Check:  check.That(data.ResourceName).ExistsInAzure(r),
 		},
 		data.ImportStep(),
+
+		// the data source reading the resource: nothing about the resource is new, so there is nothing to import
+		{
+			Config: r.basic(data),
+			Check:  check.That(dataSource.ResourceName).Key("name").HasValue("example"),
+		},
 	})
 
 	dataSource.DataSourceTest(t, []acceptance.TestStep{

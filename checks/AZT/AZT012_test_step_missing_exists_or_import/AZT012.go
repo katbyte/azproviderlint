@@ -191,6 +191,26 @@ func run(pass *analysis.Pass) (any, error) {
 					continue
 				}
 
+				// a step in a resource's test that only looks at a data source reading it is the data source's step, with nothing new to import
+				if set["Check"] != nil {
+					of, others := 0, 0
+					ast.Inspect(set["Check"], func(n ast.Node) bool {
+						if name, isField := n.(*ast.SelectorExpr); isField && name.Sel.Name == "ResourceName" {
+							if data, isName := name.X.(*ast.Ident); isName && builtForData[pass.TypesInfo.ObjectOf(data)] {
+								of++
+							} else {
+								others++
+							}
+						}
+
+						return true
+					})
+
+					if of > 0 && others == 0 {
+						continue
+					}
+				}
+
 				// a step that checks the resource is gone has nothing to exist or import
 				exists, gone := called(step) == "ApplyStep", false
 				ast.Inspect(step, func(n ast.Node) bool {

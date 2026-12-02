@@ -1,9 +1,9 @@
 ## Unreleased
 
-- add rule `AZS035`: text properties named for a secret, such as a password, key or connection string, that are not sensitive ([#162](https://github.com/katbyte/azproviderlint/pull/162))
-- `AZT012`: a data source's test is now checked too, for a test that checks no values or has an import step, with a fix ([#173](https://github.com/katbyte/azproviderlint/pull/173), [#194](https://github.com/katbyte/azproviderlint/pull/194))
+- add rule `AZS035`: text properties named for a secret, such as a password, key or connection string, that are not sensitive ([#162](https://github.com/katbyte/azproviderlint/pull/162), [#195](https://github.com/katbyte/azproviderlint/pull/195))
+- `AZT012`: a data source's test is now checked too, for a test that checks no values or has an import step, with a fix ([#173](https://github.com/katbyte/azproviderlint/pull/173), [#194](https://github.com/katbyte/azproviderlint/pull/194), [#195](https://github.com/katbyte/azproviderlint/pull/195))
 - add rule `AZR027`: write-only values read with `Get` or `HasChange`, which never see them ([#184](https://github.com/katbyte/azproviderlint/pull/184))
-- add rule `AZR017`: long-running SDK calls made without their `ThenPoll` form ([#175](https://github.com/katbyte/azproviderlint/pull/175))
+- add rule `AZR017`: long-running SDK calls made without their `ThenPoll` form ([#175](https://github.com/katbyte/azproviderlint/pull/175), [#195](https://github.com/katbyte/azproviderlint/pull/195))
 - add rule `AZS030`: feature flags used inside a schema ([#157](https://github.com/katbyte/azproviderlint/pull/157), [#193](https://github.com/katbyte/azproviderlint/pull/193), [#194](https://github.com/katbyte/azproviderlint/pull/194))
 - add rule `AZM003`: resources whose schema version does not follow from their state migrations, with a fix ([#154](https://github.com/katbyte/azproviderlint/pull/154), [#194](https://github.com/katbyte/azproviderlint/pull/194))
 - add rule `AZM002`: state migration schemas taken from a shared function, or that turn on a feature flag ([#153](https://github.com/katbyte/azproviderlint/pull/153))

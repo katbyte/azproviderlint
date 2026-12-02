@@ -30,7 +30,11 @@ Every method call outside test files. A call to `X` is reported when what it is 
 
 An operation with no `ThenPoll` form is done when it returns, and is not reported.
 
-A call whose result is polled by hand is reported too. Where that is needed, for example to act between the request and the wait, ignore the report and say why.
+A call whose response is only polled by hand is reported too.
+
+Not reported: a call whose response is used for more than waiting on it, such as reading a status code or a value from it. The form that waits gives back only an error, so it cannot take that call's place.
+
+Nor is a call followed, in the same function, by a wait on something else: `PollUntilDone` on a poller of the provider's own, or `WaitForState` on a state change. That is written where the SDK's wait will not do.
 
 ## Fix
 

@@ -33,7 +33,7 @@ var (
 		regexp.MustCompile(`(^|_)(password|secret)$`),
 		regexp.MustCompile(`(^|_)connection_string$`),
 		regexp.MustCompile(`(^|_)(access|account|primary|secondary|shared|api|private|client|policy|sas|authorization|readonly|extension)_key$`),
-		regexp.MustCompile(`(^|_)(access_token|sas_token|refresh_token|sas_url)$`),
+		regexp.MustCompile(`(^|_)((access|sas|refresh|oidc|request|auth|api|tenant|repository)_token|sas_url)$`),
 	}
 
 	// names are what a property holding a secret may be named, in place of secret.

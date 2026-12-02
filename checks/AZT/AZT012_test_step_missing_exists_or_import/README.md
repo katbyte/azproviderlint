@@ -105,6 +105,7 @@ Every step of a `TestAcc...` function that hands its steps to `data.ResourceTest
 These are not checked:
 
 - a step that expects an error, only plans, destroys, or checks the resource is gone with `DoesNotExistInAzure`
+- a step whose checks only look at a data source reading the resource
 - a test with `DataSource` in its name and nothing else to say what it is for, which could be either
 - steps built by a function
 

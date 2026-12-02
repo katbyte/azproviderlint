@@ -34,7 +34,7 @@ A plugin SDK property of `TypeString`, or a framework `StringAttribute`, whose n
 - `password` or `secret`: `admin_password`, `client_secret`
 - `connection_string`: `primary_connection_string`
 - a kind of key that is only ever secret: `access_key`, `account_key`, `primary_key`, `secondary_key`, `shared_key`, `api_key`, `private_key`, `client_key`, `policy_key`, `sas_key`, `authorization_key`, `readonly_key`, `extension_key`
-- a token or URL that lets its holder in: `access_token`, `sas_token`, `refresh_token`, `sas_url`
+- a token or URL that lets its holder in: `sas_url`, and `_token` after `access`, `sas`, `refresh`, `oidc`, `request`, `auth`, `api`, `tenant` or `repository`
 
 It is checked whether the user sets it or it is only read back.
 
@@ -71,7 +71,7 @@ Once one is set the built-in names are no longer checked, unless a pattern has t
 (^|_)(password|secret)$
 (^|_)connection_string$
 (^|_)(access|account|primary|secondary|shared|api|private|client|policy|sas|authorization|readonly|extension)_key$
-(^|_)(access_token|sas_token|refresh_token|sas_url)$
+(^|_)((access|sas|refresh|oidc|request|auth|api|tenant|repository)_token|sas_url)$
 ```
 
 See the [root README](../../../README.md#options) for where the settings go.

@@ -40,6 +40,7 @@ func resource() *pluginsdk.Resource {
 		"secondary_key":         {Type: pluginsdk.TypeString, Computed: true}, // want `"secondary_key" is named for a secret but is not sensitive - set Sensitive: true`
 		"storage_account_key":   {Type: pluginsdk.TypeString, Optional: true}, // want `"storage_account_key" is named for a secret but is not sensitive - set Sensitive: true`
 		"sas_token":             {Type: pluginsdk.TypeString, Optional: true}, // want `"sas_token" is named for a secret but is not sensitive - set Sensitive: true`
+		"oidc_request_token":    {Type: pluginsdk.TypeString, Optional: true}, // want `"oidc_request_token" is named for a secret but is not sensitive - set Sensitive: true`
 		"backup_sas_url":        {Type: pluginsdk.TypeString, Optional: true}, // want `"backup_sas_url" is named for a secret but is not sensitive - set Sensitive: true`
 		"api_key":               {Type: pluginsdk.TypeString, Optional: true, Sensitive: true},
 		"sql_connection_string": {Type: pluginsdk.TypeString, Computed: true, Sensitive: true},
