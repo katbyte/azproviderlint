@@ -1,6 +1,7 @@
 ## Unreleased
 
 - add rule `AZS036`: model fields of a deprecated property that are not tagged `removedInNextMajorVersion`, with a fix ([#186](https://github.com/katbyte/azproviderlint/pull/186))
+- add rule `AZG016`: an error must not be printed where it is nil ([#191](https://github.com/katbyte/azproviderlint/pull/191))
 
 ## v0.19.0 (2026-11-30)
 
