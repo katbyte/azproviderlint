@@ -1,5 +1,6 @@
 ## Unreleased
 
+- add rule `AZR017`: long-running SDK calls made without their `ThenPoll` form ([#175](https://github.com/katbyte/azproviderlint/pull/175))
 - add rule `AZS030`: feature flags used inside a schema ([#157](https://github.com/katbyte/azproviderlint/pull/157), [#193](https://github.com/katbyte/azproviderlint/pull/193))
 - add rule `AZM003`: resources whose schema version does not follow from their state migrations, with a fix ([#154](https://github.com/katbyte/azproviderlint/pull/154))
 - add rule `AZM002`: state migration schemas taken from a shared function, or that turn on a feature flag ([#153](https://github.com/katbyte/azproviderlint/pull/153))
