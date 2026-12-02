@@ -67,3 +67,7 @@ func TestAccThing_validation(t *testing.T) { //azignore:AZT003 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- Terraform plugin docs: [Acceptance Testing: Test files](https://developer.hashicorp.com/terraform/plugin/sdkv2/testing/acceptance-tests#test-files)

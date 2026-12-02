@@ -55,3 +55,9 @@ enabled := false //azignore:AZG004 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Best Practices: Pointer Helpers](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/best-practices.md#pointer-helpers)
+- azurerm contributor guide: [Extending a Data Source: Read function](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-fields-to-data-source.md#read-function)
+- go-azure-helpers: [`pointer.From`](https://pkg.go.dev/github.com/hashicorp/go-azure-helpers/lang/pointer#From)
