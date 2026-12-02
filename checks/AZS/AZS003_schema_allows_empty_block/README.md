@@ -64,3 +64,7 @@ Put `//azignore:AZS003 - <reason>` at the end of the line, or on the line above 
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Schema Design Considerations: Validation for TypeList fields with no Required fields](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/schema-design-considerations.md#validation-for-typelist-fields-with-no-required-fields)

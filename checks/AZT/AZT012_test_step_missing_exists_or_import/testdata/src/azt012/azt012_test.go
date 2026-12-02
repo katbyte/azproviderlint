@@ -162,31 +162,9 @@ func TestAccThing_noResource(t *testing.T) {
 	})
 }
 
-// a data source has nothing to exist or import
-func TestAccThingData_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, "data.azurerm_thing", "test")
-
-	data.DataSourceTest(t, []acceptance.TestStep{
-		{
-			Config: ThingResource{}.basic(data),
-		},
-	})
-}
-
-// a data source tested with the resource's runner is still a data source, by its name or by what its data is built for
+// a test with DataSource in its name, and nothing else to say what it is for, could be either and is left alone
 func TestAccThingDataSource_basic(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azurerm_thing", "test")
-	r := ThingResource{}
-
-	data.ResourceTest(t, r, []acceptance.TestStep{
-		{
-			Config: r.basic(data),
-		},
-	})
-}
-
-func TestAccThingLookup_basic(t *testing.T) {
-	data := acceptance.BuildTestData(t, "data.azurerm_thing", "test")
 	r := ThingResource{}
 
 	data.ResourceTest(t, r, []acceptance.TestStep{

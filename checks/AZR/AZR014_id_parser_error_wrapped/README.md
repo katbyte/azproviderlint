@@ -51,3 +51,7 @@ return fmt.Errorf("parsing %q: %+v", d.Id(), err) //azignore:AZR014 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Working with Errors](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-errors.md#working-with-errors)
