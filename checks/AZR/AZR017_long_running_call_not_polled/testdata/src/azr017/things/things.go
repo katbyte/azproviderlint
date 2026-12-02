@@ -5,7 +5,17 @@ import "context"
 
 type Client struct{}
 
-type Result struct{ Poller any }
+type Result struct {
+	Poller     Poller
+	StatusCode int
+}
+
+type Poller struct{}
+
+func (Poller) PollUntilDone(ctx context.Context) error { return nil }
+
+// NewPoller stands in for a poller the provider writes itself.
+func NewPoller(check func() bool) Poller { return Poller{} }
 
 func (Client) Get(ctx context.Context, id string) (Result, error) { return Result{}, nil }
 
