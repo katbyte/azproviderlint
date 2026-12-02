@@ -1,5 +1,6 @@
 ## Unreleased
 
+- add rule `AZS030`: schemas that turn on a feature flag inside an inline function ([#157](https://github.com/katbyte/azproviderlint/pull/157))
 - add rule `AZM003`: resources whose schema version does not follow from their state migrations, with a fix ([#154](https://github.com/katbyte/azproviderlint/pull/154))
 - add rule `AZM002`: state migration schemas taken from a shared function, or that turn on a feature flag ([#153](https://github.com/katbyte/azproviderlint/pull/153))
 - add rule `AZM001`: fields in a state migration's schema that old state does not need, with a fix ([#152](https://github.com/katbyte/azproviderlint/pull/152))
