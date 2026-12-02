@@ -70,3 +70,8 @@ None is offered.
 Put `//azignore:AZS035 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Schema Design Considerations: Validation](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/schema-design-considerations.md#validation)
+- Terraform plugin docs: [Sensitive state best practices: Using Sensitive Flag functionality](https://developer.hashicorp.com/terraform/plugin/best-practices/sensitive-state#using-sensitive-flag-functionality)
