@@ -82,3 +82,7 @@ None is offered.
 Put `//azignore:AZS031 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Breaking Changes and Deprecations: Breaking Schema Changes and Deprecations](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-breaking-changes.md#breaking-schema-changes-and-deprecations)
