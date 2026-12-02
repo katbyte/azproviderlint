@@ -59,3 +59,8 @@ None is offered.
 Put `//azignore:AZM005 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [State Migrations: Testing](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-state-migrations.md#testing)
+- Terraform plugin docs: [Resources - State Migration](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources/state-migration)
