@@ -95,3 +95,10 @@ d.Set("status", string(*props.Status)) //azignore:AZG008 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Best Practices: Pointer Helpers](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/best-practices.md#pointer-helpers)
+- azurerm contributor guide: [Extending a Resource: Read function](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-fields-to-resource.md#read-function)
+- Go: [The Go Programming Language Specification: Address operators](https://go.dev/ref/spec#Address_operators)
+- go-azure-helpers: [`pointer.From`](https://pkg.go.dev/github.com/hashicorp/go-azure-helpers/lang/pointer#From)

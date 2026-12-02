@@ -114,3 +114,7 @@ ValidateFunc: validation.StringIsNotEmpty, //azignore:AZS009 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- Terraform plugin docs: [Schema Behaviors: Computed](https://developer.hashicorp.com/terraform/plugin/sdkv2/schemas/schema-behaviors#computed)
