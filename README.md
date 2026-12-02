@@ -89,6 +89,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZR022](checks/AZR/AZR022_read_location_not_normalised) | a read must normalise the location it saves |
 | [AZR024](checks/AZR/AZR024_create_missing_existing_check) | a resource's create must check for an existing resource |
 | [AZR025](checks/AZR/AZR025_read_identity_not_set) | the read of a resource with an identity must set the identity |
+| [AZR027](checks/AZR/AZR027_write_only_value_not_read_with_helper) | a write-only value must be read with GetWriteOnly |
 
 ### AZD - Data Sources
 
