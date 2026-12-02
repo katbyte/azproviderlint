@@ -58,3 +58,8 @@ Not reported:
 Put `//azignore:AZT015 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Acceptance Testing: Example - Data Source - Basic](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-acceptance-testing.md#example---data-source---basic)
+- Terraform plugin docs: [Testing Patterns: Basic test](https://developer.hashicorp.com/terraform/plugin/sdkv2/best-practices/testing#basic-test-to-verify-attributes)
