@@ -93,3 +93,7 @@ Put `//azignore:AZS028 - <reason>` at the end of the reported line, or on the li
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Property Naming: Singular and Plural Block Property Naming Conventions](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-naming.md#singular-and-plural-block-property-naming-conventions)
