@@ -110,3 +110,7 @@ networkValidate "github.com/hashicorp/terraform-provider-azurerm/internal/servic
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- Go: [Go Code Review Comments: Imports](https://go.dev/wiki/CodeReviewComments#imports)

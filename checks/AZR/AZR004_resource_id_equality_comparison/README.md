@@ -29,3 +29,7 @@ if subnetId.ID() == other.ID() { //azignore:AZR004 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- go-azure-helpers: [`resourceids.Match`](https://pkg.go.dev/github.com/hashicorp/go-azure-helpers/resourcemanager/resourceids#Match)

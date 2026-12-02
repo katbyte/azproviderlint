@@ -79,3 +79,7 @@ return UserFeatures{ //azignore:AZG007 - all nested objects must be fully popula
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- Go: [The Go Programming Language Specification: The zero value](https://go.dev/ref/spec#The_zero_value)
