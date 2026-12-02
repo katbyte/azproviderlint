@@ -49,3 +49,8 @@ A resource whose ID the identity generator cannot handle, such as a composite or
 Put `//azignore:AZR026 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [New Resource: Step 5: Adding Resource Identity (Required)](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-resource.md#step-5-adding-resource-identity-required)
+- Terraform plugin docs: [Resources - Identity](https://developer.hashicorp.com/terraform/plugin/sdkv2/resources/identity)
