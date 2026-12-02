@@ -11,6 +11,7 @@ func wording(name string, err error) error {
 	_ = errors.New("`zones` can't be set")
 	_ = errors.New("Expected a name")
 	_ = errors.New("Won't work")
+	_ = fmt.Errorf("failed updating %s: %+v", name, err)
 
 	return nil
 }

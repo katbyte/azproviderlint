@@ -35,3 +35,8 @@ Create: resourceExampleCreateUpdate, //azignore:AZR002 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Best Practices: Separate Create and Update Methods](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/best-practices.md#separate-create-and-update-methods)
+- Terraform docs: [The lifecycle meta-argument: ignore_changes](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle#ignore_changes)

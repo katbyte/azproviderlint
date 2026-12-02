@@ -1,6 +1,13 @@
 ## Unreleased
 
 - add rule `AZM001`: fields in a state migration's schema that old state does not need, with a fix ([#152](https://github.com/katbyte/azproviderlint/pull/152))
+- add rule `AZM004`: state migrations in a file not named for the versions they go between ([#155](https://github.com/katbyte/azproviderlint/pull/155))
+- `AZP008`: a message that starts with `failed` or `error` is now reported too ([#170](https://github.com/katbyte/azproviderlint/pull/170))
+- add rule `AZR022`: reads that save the location as the API returned it, with a fix ([#174](https://github.com/katbyte/azproviderlint/pull/174))
+- add rule `AZR024`: resource creates that never check whether the resource already exists ([#181](https://github.com/katbyte/azproviderlint/pull/181))
+- add rule `AZR025`: reads of a resource with an identity that never set the identity ([#182](https://github.com/katbyte/azproviderlint/pull/182))
+- add rule `AZS036`: model fields of a deprecated property that are not tagged `removedInNextMajorVersion`, with a fix ([#186](https://github.com/katbyte/azproviderlint/pull/186))
+- add rule `AZG016`: an error must not be printed where it is nil ([#191](https://github.com/katbyte/azproviderlint/pull/191))
 
 ## v0.19.0 (2026-11-30)
 

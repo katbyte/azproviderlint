@@ -91,3 +91,7 @@ Description: "Either a A or a B record.", //azignore:AZS012 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Provider Documentation Standards: Block Arguments](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/reference-documentation-standards.md#block-arguments)

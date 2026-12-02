@@ -87,3 +87,7 @@ package signalr //azignore:AZT010 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- Go: [go command: Test packages](https://pkg.go.dev/cmd/go#hdr-Test_packages)

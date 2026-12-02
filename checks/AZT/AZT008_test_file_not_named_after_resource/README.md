@@ -73,3 +73,8 @@ func TestAccAzureRMLoadBalancerProbe_basic(t *testing.T) { //azignore:AZT008 - <
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [New Resource: Step 8: Add Acceptance Test(s) for this Resource](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-new-resource.md#step-8-add-acceptance-tests-for-this-resource)
+- Terraform plugin docs: [Acceptance Testing: Test files](https://developer.hashicorp.com/terraform/plugin/sdkv2/testing/acceptance-tests#test-files)
