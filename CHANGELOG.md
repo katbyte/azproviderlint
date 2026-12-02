@@ -1,5 +1,6 @@
 ## Unreleased
 
+- add rule `AZM003`: resources whose schema version does not follow from their state migrations, with a fix ([#154](https://github.com/katbyte/azproviderlint/pull/154))
 - add rule `AZM002`: state migration schemas taken from a shared function, or that turn on a feature flag ([#153](https://github.com/katbyte/azproviderlint/pull/153))
 - add rule `AZM001`: fields in a state migration's schema that old state does not need, with a fix ([#152](https://github.com/katbyte/azproviderlint/pull/152))
 - add rule `AZM004`: state migrations in a file not named for the versions they go between ([#155](https://github.com/katbyte/azproviderlint/pull/155))

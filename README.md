@@ -154,6 +154,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 |------|-------------|
 | [AZM001](checks/AZM/AZM001_migration_schema_extra_fields) | a state migration's schema must keep only what shape old state was |
 | [AZM002](checks/AZM/AZM002_migration_schema_not_written_out) | a state migration's schema must be written out, not built from a function or a feature flag |
+| [AZM003](checks/AZM/AZM003_schema_version_not_after_last_migration) | a resource's schema version must be one more than its last state migration |
 | [AZM004](checks/AZM/AZM004_migration_file_name) | a state migration's file must be named for the versions it goes between |
 
 ### AZN - Naming Conventions
