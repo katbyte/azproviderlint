@@ -56,3 +56,7 @@ None is offered.
 Put `//azignore:AZR018 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Best Practices: Updates should default to the PUT method](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/best-practices.md#updates-should-default-to-the-put-method)
