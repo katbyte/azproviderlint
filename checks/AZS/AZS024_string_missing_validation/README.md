@@ -132,3 +132,8 @@ Put `//azignore:AZS024 - <reason>` at the end of the reported line, or on the li
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Schema Design Considerations: Validation](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/schema-design-considerations.md#validation)
+- Terraform plugin docs: [Schema Behaviors: ValidateFunc](https://developer.hashicorp.com/terraform/plugin/sdkv2/schemas/schema-behaviors#validatefunc)

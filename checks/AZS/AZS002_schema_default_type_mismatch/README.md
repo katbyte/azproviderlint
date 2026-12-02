@@ -37,3 +37,7 @@ Default: true, //azignore:AZS002 - <reason>
 ```
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- Terraform plugin docs: [Schema Behaviors: Default](https://developer.hashicorp.com/terraform/plugin/sdkv2/schemas/schema-behaviors#default)
