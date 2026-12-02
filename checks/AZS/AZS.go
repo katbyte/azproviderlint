@@ -28,6 +28,7 @@ import (
 	AZS025 "github.com/katbyte/azproviderlint/checks/AZS/AZS025_number_missing_validation"
 	AZS029 "github.com/katbyte/azproviderlint/checks/AZS/AZS029_write_only_property_wiring"
 	AZS030 "github.com/katbyte/azproviderlint/checks/AZS/AZS030_feature_flag_in_schema"
+	AZS035 "github.com/katbyte/azproviderlint/checks/AZS/AZS035_secret_property_not_sensitive"
 	AZS036 "github.com/katbyte/azproviderlint/checks/AZS/AZS036_removed_property_field_not_tagged"
 )
 
@@ -57,5 +58,6 @@ var Checks = []*analysis.Analyzer{
 	AZS025.Analyzer,
 	AZS029.Analyzer,
 	AZS030.Analyzer,
+	AZS035.Analyzer,
 	AZS036.Analyzer,
 }

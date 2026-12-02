@@ -126,6 +126,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZS025](checks/AZS/AZS025_number_missing_validation) | number properties must be validated |
 | [AZS029](checks/AZS/AZS029_write_only_property_wiring) | a write-only property must be tied to its version and to the property it stands in for |
 | [AZS030](checks/AZS/AZS030_feature_flag_in_schema) | a feature flag must not be used inside a schema |
+| [AZS035](checks/AZS/AZS035_secret_property_not_sensitive) | a property named for a secret must be sensitive |
 | [AZS036](checks/AZS/AZS036_removed_property_field_not_tagged) | a deprecated property's model field must be tagged `removedInNextMajorVersion` |
 
 ### AZC - Clients & SDK Usage
