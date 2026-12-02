@@ -71,3 +71,8 @@ None is offered. The create, read and update functions have to handle both names
 Put `//azignore:AZS032 - <reason>` at the end of the reported line, or on the line above it. The reason is required.
 
 Under golangci-lint, `//nolint:azproviderlint` in the same place also works, but it silences every azproviderlint check on that line.
+
+## Reference
+
+- azurerm contributor guide: [Breaking Changes and Deprecations: Breaking Schema Changes and Deprecations](https://github.com/hashicorp/terraform-provider-azurerm/blob/main/contributing/topics/guide-breaking-changes.md#breaking-schema-changes-and-deprecations)
+- Terraform plugin docs: [Deprecations, Removals, and Renames: Provider Attribute Rename](https://developer.hashicorp.com/terraform/plugin/sdkv2/best-practices/deprecations#provider-attribute-rename)
