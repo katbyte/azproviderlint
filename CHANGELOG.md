@@ -1,3 +1,7 @@
+## Unreleased
+
+- `AZS015`: `line-break` can now be set for `functions`, `actions`, `ephemeral-resources` and `list-resources` on their own - `resources` no longer covers them ([#198](https://github.com/katbyte/azproviderlint/pull/198))
+
 ## v0.20.0 (2026-12-02)
 
 - add rule `AZS035`: text properties named for a secret, such as a password, key or connection string, that are not sensitive ([#162](https://github.com/katbyte/azproviderlint/pull/162), [#195](https://github.com/katbyte/azproviderlint/pull/195))

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"go/ast"
 	"go/types"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -33,12 +34,22 @@ var enabled = map[string]*bool{}
 var breaksIn = map[string]bool{}
 
 const (
-	lineBreakKind = "line-break"
-	resources     = "resources"
-	properties    = "properties"
-	lists         = "lists"
-	sets          = "sets"
+	lineBreakKind      = "line-break"
+	resources          = "resources"
+	functions          = "functions"
+	actions            = "actions"
+	ephemeralResources = "ephemeral-resources"
+	listResources      = "list-resources"
+	properties         = "properties"
+	lists              = "lists"
+	sets               = "sets"
 )
+
+// places are where a line break can be looked for, as the setting names them.
+var places = []string{resources, functions, actions, ephemeralResources, listResources, properties, lists, sets}
+
+// frameworkPlaces is the place of a framework schema, by the folder its package is in. One not here is a resource's, or a data source's.
+var frameworkPlaces = map[string]string{"action": actions, "ephemeral": ephemeralResources, "list": listResources}
 
 func init() {
 	for _, kind := range [][2]string{
@@ -65,17 +76,17 @@ func init() {
 	// a line break can also be looked for in some descriptions only
 	on := true
 	enabled[lineBreakKind] = &on
-	Analyzer.Flags.Func(lineBreakKind, "report a tab or line break inside a description: true, false, or where to look out of resources, properties, lists and sets; repeat for each (default true)", func(where string) error {
-		switch where {
-		case "true", "false":
+	Analyzer.Flags.Func(lineBreakKind, "report a tab or line break inside a description: true, false, or where to look out of "+strings.Join(places, ", ")+"; repeat for each (default true)", func(where string) error {
+		switch {
+		case where == "true", where == "false":
 			on = where == "true"
 			clear(breaksIn)
 
-		case resources, properties, lists, sets:
+		case slices.Contains(places, where):
 			on, breaksIn[where] = true, true
 
 		default:
-			return fmt.Errorf("%q is not true, false, %s, %s, %s or %s", where, resources, properties, lists, sets)
+			return fmt.Errorf("%q is not true, false or one of %s", where, strings.Join(places, ", "))
 		}
 
 		return nil
@@ -136,7 +147,8 @@ var pasted = map[rune][2]string{
 
 func run(pass *analysis.Pass) (any, error) {
 	for _, found := range description.All(pass) {
-		// a description is a resource's when it is its Description() or set on the resource itself, and a property's otherwise, which may be a list or a set
+		// A description is a resource's when it is its Description() or set on the resource itself, and a property's otherwise, which may be a list
+		// or a set. One set on a function, an action, an ephemeral resource or a list resource is that thing's.
 		place, holds := properties, ""
 		if found.Owner == nil && found.Via == nil {
 			place = resources
@@ -151,8 +163,17 @@ func run(pass *analysis.Pass) (any, error) {
 			if named, ok := types.Unalias(t).(*types.Named); ok && named.Obj().Pkg() != nil {
 				name := named.Obj().Name()
 				switch {
-				case name == "Resource", name == "Definition", name == "Schema" && strings.Contains(named.Obj().Pkg().Path(), "/terraform-plugin-framework"):
+				case name == "Definition":
+					place = functions
+
+				case name == "Resource":
 					place = resources
+
+				case name == "Schema" && strings.Contains(named.Obj().Pkg().Path(), "/terraform-plugin-framework"):
+					place = resources
+					if of := frameworkPlaces[path.Base(path.Dir(named.Obj().Pkg().Path()))]; of != "" {
+						place = of
+					}
 
 				case name == "Schema":
 					for _, elt := range found.Owner.Elts {
