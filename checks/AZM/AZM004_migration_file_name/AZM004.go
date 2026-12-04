@@ -20,11 +20,11 @@ var Analyzer = &analysis.Analyzer{
 	Run:  run,
 }
 
-// prefix is whether a file has a name in front of its versions: capybara_v0_to_v1.go, where the default is v0_to_v1.go.
+// prefix is whether a file has its resource's name in front of its versions: capybara_v0_to_v1.go, where the default is v0_to_v1.go.
 var prefix bool
 
 func init() {
-	Analyzer.Flags.BoolVar(&prefix, "prefix", false, "want a name in front of the versions, as in capybara_v0_to_v1.go (default is the versions alone, v0_to_v1.go)")
+	Analyzer.Flags.BoolVar(&prefix, "resource-prefix", false, "want the resource's name in front of the versions, as in capybara_v0_to_v1.go (default is the versions alone, v0_to_v1.go)")
 }
 
 // versions are the two versions a state migration's type is named for, as in CapybaraV0ToV1; some are written V0toV1.

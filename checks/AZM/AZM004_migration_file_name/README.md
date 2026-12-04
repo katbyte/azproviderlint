@@ -36,15 +36,15 @@ None is offered. Rename the file, or move the type to one of its own.
 
 | Option | Default | Effect |
 |---|---|---|
-| `prefix` | `false` | `true` wants a name in front of the versions, as in `capybara_v0_to_v1.go`, for a folder that holds the migrations of more than one resource |
+| `resource-prefix` | `false` | `true` wants the resource's name in front of the versions, as in `capybara_v0_to_v1.go`, for a folder that holds the migrations of more than one resource |
 
 ```yaml
           AZM004:
-            prefix: true
+            resource-prefix: true
 ```
 
 ```bash
-azproviderlint -AZM004 -AZM004.prefix ./...
+azproviderlint -AZM004 -AZM004.resource-prefix ./...
 ```
 
 See the [root README](../../../README.md#options) for where the settings go.
