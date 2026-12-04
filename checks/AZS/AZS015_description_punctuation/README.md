@@ -95,7 +95,7 @@ Most kinds have a fix that changes only the characters involved. There is none w
 | Option | Default | Effect |
 |---|---|---|
 | each kind in the table above | `true` | `false` stops reporting that kind |
-| `line-break` | `true` | also takes where to report it: `resources`, `properties`, `lists`, `sets`, or a list of them |
+| `line-break` | `true` | also takes where to report it, as one place or a list of them (see below) |
 
 ```yaml
           AZS015:
@@ -108,7 +108,24 @@ Most kinds have a fix that changes only the characters involved. There is none w
 azproviderlint -AZS015 -AZS015.question-mark=false -AZS015.pasted-characters=false -AZS015.line-break=properties ./...
 ```
 
-For `line-break`, `resources` is the description of a resource, data source or function, `properties` that of any property, and `lists` and `sets` that of a list or set property.
+For `line-break`, the places are:
+
+| Place | The description of |
+|---|---|
+| `resources` | a resource or data source |
+| `functions` | a provider function |
+| `actions` | an action |
+| `ephemeral-resources` | an ephemeral resource |
+| `list-resources` | a list resource |
+| `properties` | any property, a function's parameters included |
+| `lists`, `sets` | a list or set property |
+
+To allow line breaks in one place, name the others:
+
+```yaml
+          AZS015:
+            line-break: [resources, actions, ephemeral-resources, list-resources, properties]
+```
 
 See the [root README](../../../README.md#options) for where the settings go.
 

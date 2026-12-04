@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 
 	"golang.org/x/tools/go/analysis/analysistest"
@@ -170,11 +171,11 @@ func TestAZS015(t *testing.T) {
 	}
 
 	// a line break can be looked for in some places only
-	for _, where := range []string{resources, properties, lists, sets} {
+	for _, where := range places {
 		if err := Analyzer.Flags.Set(lineBreakKind, where); err != nil {
 			t.Fatal(err)
 		}
-		analysistest.Run(t, filepath.Join(filepath.Dir(filename), "testdata"), Analyzer, "azs015"+where)
+		analysistest.Run(t, filepath.Join(filepath.Dir(filename), "testdata"), Analyzer, "azs015"+strings.ReplaceAll(where, "-", ""))
 
 		if err := Analyzer.Flags.Set(lineBreakKind, "true"); err != nil {
 			t.Fatal(err)
