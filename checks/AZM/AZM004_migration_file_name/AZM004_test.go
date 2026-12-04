@@ -13,4 +13,14 @@ func TestAZM004(t *testing.T) {
 
 	_, filename, _, _ := runtime.Caller(0)
 	analysistest.Run(t, filepath.Join(filepath.Dir(filename), "testdata"), Analyzer, "azm004", "azm004/migration")
+
+	// a name in front of the versions can be asked for
+	if err := Analyzer.Flags.Set("prefix", "true"); err != nil {
+		t.Fatal(err)
+	}
+	analysistest.Run(t, filepath.Join(filepath.Dir(filename), "testdata"), Analyzer, "azm004prefix", "azm004prefix/migration")
+
+	if err := Analyzer.Flags.Set("prefix", "false"); err != nil {
+		t.Fatal(err)
+	}
 }

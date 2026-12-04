@@ -20,6 +20,13 @@ var Analyzer = &analysis.Analyzer{
 	Run:  run,
 }
 
+// prefix is whether a file has a name in front of its versions: capybara_v0_to_v1.go, where the default is v0_to_v1.go.
+var prefix bool
+
+func init() {
+	Analyzer.Flags.BoolVar(&prefix, "prefix", false, "want a name in front of the versions, as in capybara_v0_to_v1.go (default is the versions alone, v0_to_v1.go)")
+}
+
 // versions are the two versions a state migration's type is named for, as in CapybaraV0ToV1; some are written V0toV1.
 var versions = regexp.MustCompile(`V(\d+)[Tt]oV(\d+)$`)
 
@@ -47,8 +54,14 @@ func run(pass *analysis.Pass) (any, error) {
 					continue
 				}
 
-				if ending := "_v" + m[1] + "_to_v" + m[2] + ".go"; !strings.HasSuffix(name, ending) {
-					pass.Reportf(declared.Name.Pos(), "state migration %s is in %s - name the file for its versions, ending %s", declared.Name.Name, name, ending)
+				// the folder already says which resource it is, so the versions are the whole name unless a name in front is asked for
+				want := "v" + m[1] + "_to_v" + m[2] + ".go"
+				switch {
+				case prefix && !strings.HasSuffix(name, "_"+want):
+					pass.Reportf(declared.Name.Pos(), "state migration %s is in %s - name the file for its versions, ending _%s", declared.Name.Name, name, want)
+
+				case !prefix && name != want:
+					pass.Reportf(declared.Name.Pos(), "state migration %s is in %s - name the file for its versions, %s", declared.Name.Name, name, want)
 				}
 			}
 		}
