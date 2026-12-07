@@ -16,6 +16,9 @@ jobs:
     outputs:
       hashes: ${{ steps.hashes.outputs.hashes }}
     steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # goreleaser derives the version from tag history
@@ -46,6 +49,9 @@ jobs:
       id-token: write # attestation signing via OIDC
       attestations: write # actions/attest-build-provenance stores attestations
     steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - name: write out the checksums of what goreleaser published
         env:
           HASHES: ${{ needs.goreleaser.outputs.hashes }}
@@ -76,6 +82,9 @@ jobs:
     permissions:
       actions: write # rerun workflow jobs
     steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
       - name: rerun the failed binary scan jobs on main
         env:
           GH_TOKEN: ${{ github.token }}
