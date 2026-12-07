@@ -16,6 +16,7 @@ on:
       - '**.yml'
       - '**.yaml'
       - '.yamllint.yml'
+      - '.tools/checksums-python.txt'
       - 'makefile'
 
 concurrency:
