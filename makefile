@@ -12,12 +12,12 @@ ACTIONLINT=$(TOOLS_BIN)/actionlint
 GOFUMPT=$(TOOLS_BIN)/gofumpt
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
 
-# non-Go tools also live in .tools/bin at pinned versions, but the pins are here (dependabot
-# cannot bump them): shellcheck, typos and zizmor are static binaries downloaded from their github releases,
-# yamllint is python installed into a repo-local venv. all rebuild when this makefile changes.
+# non-Go tools also live in .tools/bin at pinned versions (dependabot cannot bump them): shellcheck, typos and zizmor are static binaries
+# downloaded from their github releases at the versions here, yamllint is python installed into a repo-local venv from .tools/requirements.txt.
+# every download is checked against a hash kept in the repo and is not used when it differs. to upgrade one: change its version, run
+# `make tool-checksums`, commit both - without the second step the next build stops. all rebuild when this makefile changes.
 SHELLCHECK_VERSION=v0.11.0
 TYPOS_VERSION=v1.50.1
-YAMLLINT_VERSION=1.38.0
 ZIZMOR_VERSION=v1.30.1
 SHELLCHECK=$(TOOLS_BIN)/shellcheck
 TYPOS=$(TOOLS_BIN)/typos
@@ -43,30 +43,27 @@ $(SHELLCHECK): makefile
 	@echo "==> downloading shellcheck $(SHELLCHECK_VERSION)..."
 	@mkdir -p $(TOOLS_BIN)
 	@os=$$(uname | tr 'A-Z' 'a-z'); arch=$$(uname -m); [ "$$arch" = "arm64" ] && arch=aarch64; \
-		curl -sSfL "https://github.com/koalaman/shellcheck/releases/download/$(SHELLCHECK_VERSION)/shellcheck-$(SHELLCHECK_VERSION).$$os.$$arch.tar.xz" \
-		| tar -xJ -O shellcheck-$(SHELLCHECK_VERSION)/shellcheck > $@ && chmod +x $@
+		bash .scripts/tool-download.sh koalaman/shellcheck $(SHELLCHECK_VERSION) "shellcheck-$(SHELLCHECK_VERSION).$$os.$$arch.tar.xz" shellcheck-$(SHELLCHECK_VERSION)/shellcheck $@
 
 $(TYPOS): makefile
 	@echo "==> downloading typos $(TYPOS_VERSION)..."
 	@mkdir -p $(TOOLS_BIN)
 	@case "$$(uname)" in Darwin) target=apple-darwin;; *) target=unknown-linux-musl;; esac; \
 		arch=$$(uname -m); [ "$$arch" = "arm64" ] && arch=aarch64; \
-		curl -sSfL "https://github.com/crate-ci/typos/releases/download/$(TYPOS_VERSION)/typos-$(TYPOS_VERSION)-$$arch-$$target.tar.gz" \
-		| tar -xz -O ./typos > $@ && chmod +x $@
+		bash .scripts/tool-download.sh crate-ci/typos $(TYPOS_VERSION) "typos-$(TYPOS_VERSION)-$$arch-$$target.tar.gz" ./typos $@
 
-$(YAMLLINT): makefile
+$(YAMLLINT): makefile .tools/requirements.txt
 	@command -v python3 >/dev/null || (echo "python3 is required to install yamllint (macOS: xcode CLT; Debian/Ubuntu: apt install python3-venv)" && exit 1)
-	@echo "==> installing yamllint $(YAMLLINT_VERSION) into .tools/venv..."
+	@echo "==> installing yamllint into .tools/venv (versions pinned in .tools/requirements.txt)..."
 	@mkdir -p $(TOOLS_BIN)
-	@python3 -m venv .tools/venv && .tools/venv/bin/pip install -q yamllint==$(YAMLLINT_VERSION) && ln -sf ../venv/bin/yamllint $@
+	@python3 -m venv .tools/venv && .tools/venv/bin/pip install -q --require-hashes -r .tools/requirements.txt && ln -sf ../venv/bin/yamllint $@
 
 $(ZIZMOR): makefile
 	@echo "==> downloading zizmor $(ZIZMOR_VERSION)..."
 	@mkdir -p $(TOOLS_BIN)
 	@case "$$(uname)" in Darwin) target=apple-darwin;; *) target=unknown-linux-gnu;; esac; \
 		arch=$$(uname -m); [ "$$arch" = "arm64" ] && arch=aarch64; \
-		curl -sSfL "https://github.com/zizmorcore/zizmor/releases/download/$(ZIZMOR_VERSION)/zizmor-$$arch-$$target.tar.gz" \
-		| tar -xz -O zizmor > $@ && chmod +x $@
+		bash .scripts/tool-download.sh zizmorcore/zizmor $(ZIZMOR_VERSION) "zizmor-$$arch-$$target.tar.gz" zizmor $@
 
 default: fmt build
 
@@ -133,6 +130,10 @@ zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor
 	@echo "==> Auditing workflows with zizmor..."
 	@$(ZIZMOR) .
 
+tool-checksums: ## Rewrite the hashes that tool downloads are checked against, after changing a pinned version (needs gh)
+	@echo "==> Rewriting .tools/checksums.txt and .tools/requirements.txt..."
+	@bash .scripts/tool-checksums.sh koalaman/shellcheck $(SHELLCHECK_VERSION) .tar.xz crate-ci/typos $(TYPOS_VERSION) .tar.gz zizmorcore/zizmor $(ZIZMOR_VERSION) .tar.gz
+
 depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
 	@echo "==> Checking source code with go mod tidy..."
 	@go mod tidy
@@ -167,4 +168,4 @@ cover-html: cover ## Run the unit tests with coverage and open the HTML report
 
 check-all: build test lint actionlint yamllint shellcheck typos depscheck ## Run build + test + all linters + depscheck
 
-.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck typos typos-fix zizmor depscheck check-all install tools test
+.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck typos typos-fix zizmor tool-checksums depscheck check-all install tools test
