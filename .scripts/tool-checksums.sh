@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Rewrites the hashes that tool downloads are checked against: .tools/checksums.txt for files from GitHub releases, and .tools/requirements.txt
+# Rewrites the hashes that tool downloads are checked against: .tools/checksums.txt for files from GitHub releases, and .tools/checksums-python.txt
 # for yamllint and what it needs. Run it after changing a pinned version and commit the result. Nothing is downloaded - GitHub and PyPI publish
 # a hash for every file - so it needs gh, curl and python3 only.
 #
@@ -8,7 +8,7 @@
 set -euo pipefail
 
 sums=.tools/checksums.txt
-requirements=.tools/requirements.txt
+python=.tools/checksums-python.txt
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -30,11 +30,11 @@ while [ "$#" -gt 0 ]; do
 done
 
 # python packages: every file PyPI has for each pinned version, since which one pip picks depends on the machine
-grep '^#' "$requirements" > "$tmp/requirements"
+grep '^#' "$python" > "$tmp/python"
 while read -r pin; do
-  printf '%s' "$pin" >> "$tmp/requirements"
-  curl -sSfL "https://pypi.org/pypi/${pin%%==*}/${pin##*==}/json" | python3 -c 'import json, sys; print("".join(" \\\n    --hash=sha256:" + h for h in sorted(f["digests"]["sha256"] for f in json.load(sys.stdin)["urls"])))' >> "$tmp/requirements"
-done < <(grep -oE '^[A-Za-z0-9_.-]+==[^ ]+' "$requirements")
+  printf '%s' "$pin" >> "$tmp/python"
+  curl -sSfL "https://pypi.org/pypi/${pin%%==*}/${pin##*==}/json" | python3 -c 'import json, sys; print("".join(" \\\n    --hash=sha256:" + h for h in sorted(f["digests"]["sha256"] for f in json.load(sys.stdin)["urls"])))' >> "$tmp/python"
+done < <(grep -oE '^[A-Za-z0-9_.-]+==[^ ]+' "$python")
 
 mv "$tmp/sums" "$sums"
-mv "$tmp/requirements" "$requirements"
+mv "$tmp/python" "$python"

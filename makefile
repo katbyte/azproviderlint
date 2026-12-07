@@ -13,7 +13,7 @@ GOFUMPT=$(TOOLS_BIN)/gofumpt
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
 
 # non-Go tools also live in .tools/bin at pinned versions (dependabot cannot bump them): shellcheck, typos and zizmor are static binaries
-# downloaded from their github releases at the versions here, yamllint is python installed into a repo-local venv from .tools/requirements.txt.
+# downloaded from their github releases at the versions here, yamllint is python installed into a repo-local venv from .tools/checksums-python.txt.
 # every download is checked against a hash kept in the repo and is not used when it differs. to upgrade one: change its version, run
 # `make tool-checksums`, commit both - without the second step the next build stops. all rebuild when this makefile changes.
 SHELLCHECK_VERSION=v0.11.0
@@ -52,11 +52,11 @@ $(TYPOS): makefile
 		arch=$$(uname -m); [ "$$arch" = "arm64" ] && arch=aarch64; \
 		bash .scripts/tool-download.sh crate-ci/typos $(TYPOS_VERSION) "typos-$(TYPOS_VERSION)-$$arch-$$target.tar.gz" ./typos $@
 
-$(YAMLLINT): makefile .tools/requirements.txt
+$(YAMLLINT): makefile .tools/checksums-python.txt
 	@command -v python3 >/dev/null || (echo "python3 is required to install yamllint (macOS: xcode CLT; Debian/Ubuntu: apt install python3-venv)" && exit 1)
-	@echo "==> installing yamllint into .tools/venv (versions pinned in .tools/requirements.txt)..."
+	@echo "==> installing yamllint into .tools/venv (versions pinned in .tools/checksums-python.txt)..."
 	@mkdir -p $(TOOLS_BIN)
-	@python3 -m venv .tools/venv && .tools/venv/bin/pip install -q --require-hashes -r .tools/requirements.txt && ln -sf ../venv/bin/yamllint $@
+	@python3 -m venv .tools/venv && .tools/venv/bin/pip install -q --require-hashes -r .tools/checksums-python.txt && ln -sf ../venv/bin/yamllint $@
 
 $(ZIZMOR): makefile
 	@echo "==> downloading zizmor $(ZIZMOR_VERSION)..."
@@ -131,7 +131,7 @@ zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor
 	@$(ZIZMOR) .
 
 tool-checksums: ## Rewrite the hashes that tool downloads are checked against, after changing a pinned version (needs gh)
-	@echo "==> Rewriting .tools/checksums.txt and .tools/requirements.txt..."
+	@echo "==> Rewriting .tools/checksums.txt and .tools/checksums-python.txt..."
 	@bash .scripts/tool-checksums.sh koalaman/shellcheck $(SHELLCHECK_VERSION) .tar.xz crate-ci/typos $(TYPOS_VERSION) .tar.gz zizmorcore/zizmor $(ZIZMOR_VERSION) .tar.gz
 
 depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
