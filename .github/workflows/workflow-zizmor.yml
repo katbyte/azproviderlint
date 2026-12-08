@@ -4,7 +4,8 @@ name: workflow security audit
 # permissions, dangerous triggers). Complements actionlint, which covers syntax, expressions and
 # shell but not these. make downloads the version pinned in the makefile. Given the job's read-only token it also asks
 # GitHub about each action in use: a pinned commit that is not in the action's own repo, a version with a published
-# warning, a version comment that does not match the pin.
+# warning, a version comment that does not match the pin. It runs in strict mode, and only the actions listed in
+# .github/zizmor.yml may be used.
 
 on:
   push:
@@ -24,6 +25,7 @@ concurrency:
 
 jobs:
   workflow-zizmor:
+    name: workflow-zizmor
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

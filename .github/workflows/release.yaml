@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   goreleaser:
+    name: goreleaser
     runs-on: ubuntu-latest
     permissions:
       contents: write # goreleaser uploads the release and its assets
@@ -40,6 +41,7 @@ jobs:
 
   # a job of its own, so when github fails to store the attestation it can be rerun without publishing the release again
   attest:
+    name: attest
     needs: goreleaser
     runs-on: ubuntu-latest
     permissions:
@@ -71,6 +73,7 @@ jobs:
   # the red check runs are replaced in place; a fresh run from a new event would sit beside them and the
   # commit would stay red
   rescan:
+    name: rescan
     needs: goreleaser
     runs-on: ubuntu-latest
     permissions:

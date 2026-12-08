@@ -129,9 +129,9 @@ typos-fix: $(TYPOS) ## Fix spelling mistakes found by typos
 	@echo "==> Fixing typos..."
 	@$(TYPOS) --write-changes
 
-zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor
+zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor in strict mode (config in .github/zizmor.yml)
 	@echo "==> Auditing workflows with zizmor..."
-	@$(ZIZMOR) .
+	@$(ZIZMOR) --pedantic .
 
 depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
 	@echo "==> Checking source code with go mod tidy..."

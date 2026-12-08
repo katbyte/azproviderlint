@@ -1,0 +1,23 @@
+# Settings for zizmor, which audits the workflows here (make zizmor).
+rules:
+  # only these actions may be used, so a PR that adds another fails until it is listed here on purpose
+  forbidden-uses:
+    config:
+      allow:
+        - actions/attest-build-provenance
+        - actions/checkout
+        - actions/setup-go
+        - aquasecurity/trivy-action
+        - github/codeql-action/*
+        - golang/govulncheck-action
+        - golangci/golangci-lint-action
+        - goreleaser/goreleaser-action
+        - sigstore/cosign-installer
+        - slsa-framework/slsa-github-generator/*
+        - step-security/harden-runner
+
+  # strict mode wants every workflow to cancel an older run when a newer one starts. these two must not:
+  concurrency-limits:
+    ignore:
+      - release.yaml # a release that is cut off half way leaves a half-published release
+      - main-binary-scan.yaml # the release workflow reruns its failed jobs in place, and two reruns would cancel each other

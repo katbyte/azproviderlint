@@ -23,14 +23,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: 'codeql-${{ github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
 jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-latest
     permissions:
-      actions: read
+      actions: read # codeql reads the run it is part of
       contents: read
-      security-events: write
+      security-events: write # codeql uploads what it finds as code scanning alerts
 
     strategy:
       fail-fast: false
