@@ -61,3 +61,23 @@ resource "azurerm_thing" "test" {
 }
 `
 }
+
+// a file read from a folder other than testdata is looked for too
+// want +8 `scripts/missing\.tftpl does not exist: a test reads files from its own folder`
+// want +8 `\.\./shared/policy\.json does not exist: a test reads files from its own folder`
+func otherFolders(n int, name string) string {
+	return fmt.Sprintf(`
+resource "azurerm_thing" "test" {
+  name    = "acctest-%d"
+  present = templatefile("scripts/init.tftpl", { name = "a" })
+  module  = file("${path.module}/scripts/init.tftpl")
+  missing = templatefile("scripts/missing.tftpl", { name = "a" })
+  above   = filebase64("../shared/policy.json")
+  again   = file("scripts/missing.tftpl")
+  filled  = file("scripts/%s.tftpl")
+  home    = file("~/.ssh/id_rsa.pub")
+  worked  = file(local.path)
+  checked = fileexists("scripts/missing.tftpl")
+}
+`, n, name)
+}

@@ -11,6 +11,7 @@
 - add rule `AZT021`: references written in quotes in a test's Terraform, as in `ignore_changes = ["tags"]`, with a fix ([#214](https://github.com/katbyte/azproviderlint/pull/214))
 - add rule `AZT022`: tests that call `resource.Test` or `resource.ParallelTest` themselves ([#215](https://github.com/katbyte/azproviderlint/pull/215))
 - `AZT006`: two configs with different names that hold the same Terraform are now reported too ([#216](https://github.com/katbyte/azproviderlint/pull/216))
+- `AZT009`: a file a test's Terraform reads from a folder other than `testdata`, as in `templatefile("scripts/init.tftpl", {})`, is now looked for too ([#217](https://github.com/katbyte/azproviderlint/pull/217))
 
 ## v0.20.0 (2026-12-02)
 
