@@ -12,7 +12,7 @@ sums=.tools/checksums.txt
 key="$repo/$tag/$file"
 
 want="$(awk -v key="$key" '$2 == key { print $1 }' "$sums")"
-if [ -z "$want" ]; then
+if [[ -z "$want" ]]; then
   echo "$sums has no hash for $key - run 'make tool-checksums' and commit the result" >&2
   exit 1
 fi
@@ -23,13 +23,13 @@ trap 'rm -rf "$tmp"' EXIT
 curl -sSfL -o "$tmp/$file" "https://github.com/$repo/releases/download/$tag/$file"
 
 got="$(shasum -a 256 "$tmp/$file" | awk '{ print $1 }')"
-if [ "$got" != "$want" ]; then
+if [[ "$got" != "$want" ]]; then
   echo "wrong hash for $key - $sums has $want but the download is $got, so it was not unpacked" >&2
   exit 1
 fi
 
 # unpacked beside the download and moved into place, so a failure never leaves half a program behind
-tar -xf "$tmp/$file" -O "$program" > "$tmp/program"
+tar -xf "$tmp/$file" -O "$program" >"$tmp/program"
 chmod +x "$tmp/program"
 mkdir -p "$(dirname "$out")"
 mv "$tmp/program" "$out"

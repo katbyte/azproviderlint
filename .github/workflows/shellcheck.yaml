@@ -7,6 +7,9 @@ on:
     paths:
       - '**.sh'
       - 'makefile'
+      - '.checkmake.ini'
+      - '.shellcheckrc'
+      - '.tools/go.mod'
       - '.github/workflows/shellcheck.yaml'
 
 permissions:
@@ -24,5 +27,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # shellcheck is preinstalled on ubuntu-latest
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./.go-version
+      # make downloads the shellcheck version pinned in the makefile and checks it against its hash
       - run: make shellcheck
+      # make builds the shfmt version pinned in .tools/go.mod
+      - if: success() || failure()
+        run: make shfmt
+      # make builds the checkmake version pinned in .tools/go.mod
+      - if: success() || failure()
+        run: make checkmake

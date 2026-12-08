@@ -6,7 +6,9 @@
 package tools
 
 import (
+	_ "github.com/checkmake/checkmake/cmd/checkmake"
 	_ "github.com/golangci/golangci-lint/v2/cmd/golangci-lint"
 	_ "github.com/katbyte/actionlint/cmd/actionlint"
 	_ "mvdan.cc/gofumpt"
+	_ "mvdan.cc/sh/v3/cmd/shfmt"
 )
