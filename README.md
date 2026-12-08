@@ -155,6 +155,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT016](checks/AZT/AZT016_test_location_written_out) | a test must not write out a region |
 | [AZT017](checks/AZT/AZT017_test_config_interpolation_only) | a test's Terraform must not wrap a lone expression in quotes |
 | [AZT018](checks/AZT/AZT018_test_config_legacy_index) | a test's Terraform must write an index in brackets |
+| [AZT019](checks/AZT/AZT019_test_config_slash_comment) | comments in a test's Terraform must start with # |
 
 ### AZM - State Migrations
 
