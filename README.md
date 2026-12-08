@@ -159,6 +159,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT020](checks/AZT/AZT020_test_config_name_not_snake_case) | names in a test's Terraform must be snake_case |
 | [AZT021](checks/AZT/AZT021_test_config_quoted_reference) | a test's Terraform must not write a reference in quotes |
 | [AZT022](checks/AZT/AZT022_test_harness_called_directly) | tests must run through internal/acceptance |
+| [AZT023](checks/AZT/AZT023_resource_group_name_not_random) | resource groups in a test must have a random part in their name |
 
 ### AZM - State Migrations
 

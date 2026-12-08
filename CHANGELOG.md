@@ -12,6 +12,7 @@
 - add rule `AZT022`: tests that call `resource.Test` or `resource.ParallelTest` themselves ([#215](https://github.com/katbyte/azproviderlint/pull/215))
 - `AZT006`: two configs with different names that hold the same Terraform are now reported too ([#216](https://github.com/katbyte/azproviderlint/pull/216))
 - `AZT009`: a file a test's Terraform reads from a folder other than `testdata`, as in `templatefile("scripts/init.tftpl", {})`, is now looked for too ([#217](https://github.com/katbyte/azproviderlint/pull/217))
+- add rule `AZT023`: resource groups in a test's Terraform whose name has no random part ([#218](https://github.com/katbyte/azproviderlint/pull/218))
 
 ## v0.20.0 (2026-12-02)
 
