@@ -22,6 +22,7 @@
 - add rule `AZT030`: test config functions that call each other for ever ([#225](https://github.com/katbyte/azproviderlint/pull/225))
 - add rule `AZT031`: key vaults in a test's Terraform with purge protection on and a retention longer than 7 days, with a fix ([#226](https://github.com/katbyte/azproviderlint/pull/226))
 - add rule `AZT032`: `depends_on` entries in a test's Terraform that name something the resource already refers to ([#227](https://github.com/katbyte/azproviderlint/pull/227))
+- add rule `AZT033`: values written out again in a test's import config in place of taken from the first resource ([#228](https://github.com/katbyte/azproviderlint/pull/228))
 
 ## v0.20.0 (2026-12-02)
 

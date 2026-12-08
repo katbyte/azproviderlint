@@ -169,6 +169,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT030](checks/AZT/AZT030_test_config_call_loop) | test config functions must not call each other for ever |
 | [AZT031](checks/AZT/AZT031_purge_protection_long_retention) | a key vault in a test with purge protection on must have the shortest retention |
 | [AZT032](checks/AZT/AZT032_test_depends_on_redundant) | depends_on in a test must not name something the resource already refers to |
+| [AZT033](checks/AZT/AZT033_import_config_written_out) | an import config must take its values from the first resource |
 
 ### AZM - State Migrations
 

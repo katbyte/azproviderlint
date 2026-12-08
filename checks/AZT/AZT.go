@@ -34,6 +34,7 @@ import (
 	AZT030 "github.com/katbyte/azproviderlint/checks/AZT/AZT030_test_config_call_loop"
 	AZT031 "github.com/katbyte/azproviderlint/checks/AZT/AZT031_purge_protection_long_retention"
 	AZT032 "github.com/katbyte/azproviderlint/checks/AZT/AZT032_test_depends_on_redundant"
+	AZT033 "github.com/katbyte/azproviderlint/checks/AZT/AZT033_import_config_written_out"
 )
 
 // Checks contains all AZT (acceptance testing) analyzers.
@@ -68,4 +69,5 @@ var Checks = []*analysis.Analyzer{
 	AZT030.Analyzer,
 	AZT031.Analyzer,
 	AZT032.Analyzer,
+	AZT033.Analyzer,
 }
