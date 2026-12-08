@@ -62,6 +62,35 @@ resource "azurerm_thing" "test" {
 `, n)
 }
 
+// a region typed out in the Go that fills the location is written out all the same
+const region = "northeurope"
+
+func (thing) filledWithRegion(n int, location string) string {
+	return fmt.Sprintf(`
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+}
+
+resource "azurerm_thing" "test" {
+  name     = "acctest-%[1]d"
+  location = %[3]q
+
+  replica {
+    location = "%[4]s"
+  }
+
+  other {
+    location = "%[5]s"
+  }
+
+  joined {
+    location = "%[2]s-suffix"
+  }
+}
+`, n, "westeurope", region, location, "global") // want `location is filled in with "westeurope", which is written out: fill it in from the regions the tests are set to run in, such as data.Locations.Primary` `location is filled in with "northeurope", which is written out`
+}
+
 func (thing) ignored(n int) string {
 	//azignore:AZT016 - the only region this is offered in
 	return fmt.Sprintf(`
