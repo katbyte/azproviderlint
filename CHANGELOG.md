@@ -13,6 +13,7 @@
 - `AZT006`: two configs with different names that hold the same Terraform are now reported too ([#216](https://github.com/katbyte/azproviderlint/pull/216))
 - `AZT009`: a file a test's Terraform reads from a folder other than `testdata`, as in `templatefile("scripts/init.tftpl", {})`, is now looked for too ([#217](https://github.com/katbyte/azproviderlint/pull/217))
 - add rule `AZT023`: resource groups in a test's Terraform whose name has no random part ([#218](https://github.com/katbyte/azproviderlint/pull/218))
+- add rule `AZT024`: expiry dates written out in a test's Terraform, as in `expiry = "2026-12-31"` ([#219](https://github.com/katbyte/azproviderlint/pull/219))
 
 ## v0.20.0 (2026-12-02)
 
