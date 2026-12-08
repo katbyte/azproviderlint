@@ -16,6 +16,7 @@
 - add rule `AZT024`: expiry dates written out in a test's Terraform, as in `expiry = "2026-12-31"` ([#219](https://github.com/katbyte/azproviderlint/pull/219))
 - add rule `AZT025`: email addresses in a test's Terraform at a domain someone owns, such as `email.com`, with a fix ([#220](https://github.com/katbyte/azproviderlint/pull/220))
 - add rule `AZT026`: a plain placeholder after a numbered one in a test's Terraform, as in `%d` after `%[1]d` ([#221](https://github.com/katbyte/azproviderlint/pull/221))
+- add rule `AZT027`: names typed out again in a test's Terraform where a reference belongs, as in `resource_group_name = "acctestRG-%d"` ([#222](https://github.com/katbyte/azproviderlint/pull/222))
 
 ## v0.20.0 (2026-12-02)
 
