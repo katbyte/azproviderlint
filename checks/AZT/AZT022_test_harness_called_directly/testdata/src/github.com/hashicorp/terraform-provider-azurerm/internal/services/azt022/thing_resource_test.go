@@ -31,3 +31,13 @@ func TestAccThing_directInOrder(t *testing.T) {
 func TestThing_unit(t *testing.T) {
 	resource.UnitTest(t, resource.TestCase{})
 }
+
+// a step that queries is how a list resource is tested, and the helpers cannot run one yet
+func TestAccThing_list(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{Config: "a"},
+			{Query: true, Config: "b"},
+		},
+	})
+}

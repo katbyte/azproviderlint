@@ -41,6 +41,7 @@ A call to `Test` or `ParallelTest` of `terraform-plugin-testing/helper/resource`
 Not reported:
 
 - `resource.UnitTest`, which runs without Azure
+- a test with a step that sets `Query`, which is how a list resource is tested: the helpers cannot run one yet
 - the `internal/acceptance` package and the packages under it, where the harness is meant to be called
 
 ## No fix

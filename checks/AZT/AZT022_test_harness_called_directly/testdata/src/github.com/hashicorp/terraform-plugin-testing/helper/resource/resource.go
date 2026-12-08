@@ -10,6 +10,7 @@ type T interface {
 
 type TestStep struct {
 	Config string
+	Query  bool
 }
 
 type TestCase struct {
