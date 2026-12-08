@@ -165,6 +165,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT026](checks/AZT/AZT026_test_config_mixed_placeholders) | a test's Terraform must not use a plain placeholder after a numbered one |
 | [AZT027](checks/AZT/AZT027_test_name_repeated) | a test's Terraform must refer to a resource, not repeat its name |
 | [AZT028](checks/AZT/AZT028_test_workaround_no_comment) | a workaround in a test's Terraform must have a comment saying why |
+| [AZT029](checks/AZT/AZT029_test_id_written_out) | a test must not write out a tenant or subscription ID |
 
 ### AZM - State Migrations
 
