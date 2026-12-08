@@ -18,6 +18,7 @@ import (
 	AZT013 "github.com/katbyte/azproviderlint/checks/AZT/AZT013_test_resource_struct_name"
 	AZT015 "github.com/katbyte/azproviderlint/checks/AZT/AZT015_resource_group_not_named_acctest"
 	AZT016 "github.com/katbyte/azproviderlint/checks/AZT/AZT016_test_location_written_out"
+	AZT017 "github.com/katbyte/azproviderlint/checks/AZT/AZT017_test_config_interpolation_only"
 )
 
 // Checks contains all AZT (acceptance testing) analyzers.
@@ -36,4 +37,5 @@ var Checks = []*analysis.Analyzer{
 	AZT013.Analyzer,
 	AZT015.Analyzer,
 	AZT016.Analyzer,
+	AZT017.Analyzer,
 }

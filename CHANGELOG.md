@@ -4,6 +4,7 @@
 - `AZS015`: `line-break` can now be set for `functions`, `actions`, `ephemeral-resources` and `list-resources` on their own - `resources` no longer covers them ([#198](https://github.com/katbyte/azproviderlint/pull/198))
 - add rule `AZT015`: resource groups in a test's Terraform that are not named `acctest` ([#208](https://github.com/katbyte/azproviderlint/pull/208))
 - add rule `AZT016`: regions written out in a test's Terraform ([#209](https://github.com/katbyte/azproviderlint/pull/209))
+- add rule `AZT017`: `"${x}"` in a test's Terraform where `x` would do, with a fix ([#210](https://github.com/katbyte/azproviderlint/pull/210))
 
 ## v0.20.0 (2026-12-02)
 
