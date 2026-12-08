@@ -3,7 +3,7 @@
 - `AZM004`: a state migration's file is now named for its versions alone, as in `v0_to_v1.go` - set `resource-prefix: true` to keep the resource's name in front ([#199](https://github.com/katbyte/azproviderlint/pull/199))
 - `AZS015`: `line-break` can now be set for `functions`, `actions`, `ephemeral-resources` and `list-resources` on their own - `resources` no longer covers them ([#198](https://github.com/katbyte/azproviderlint/pull/198))
 - add rule `AZT015`: resource groups in a test's Terraform that are not named `acctest` ([#208](https://github.com/katbyte/azproviderlint/pull/208))
-- add rule `AZT016`: regions written out in a test's Terraform ([#209](https://github.com/katbyte/azproviderlint/pull/209))
+- add rule `AZT016`: regions written out in a test's Terraform, or in the Go that fills it in ([#209](https://github.com/katbyte/azproviderlint/pull/209))
 - add rule `AZT017`: `"${x}"` in a test's Terraform where `x` would do, with a fix ([#210](https://github.com/katbyte/azproviderlint/pull/210))
 - add rule `AZT018`: an index written with a dot in a test's Terraform, as in `list.0.id`, with a fix ([#211](https://github.com/katbyte/azproviderlint/pull/211))
 
