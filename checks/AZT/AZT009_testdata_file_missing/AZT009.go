@@ -2,8 +2,10 @@
 package AZT009
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/hashicorp/hcl/v2"
@@ -82,6 +84,8 @@ func run(pass *analysis.Pass) (any, error) {
 
 		dir := filepath.Dir(pass.Fset.Position(c.Lit.Pos()).Filename)
 
+		// the paths that are not there, by where they are written. They are not found in the order they are written in
+		missing := map[int]string{}
 		_ = hclsyntax.VisitAll(c.Body, func(n hclsyntax.Node) hcl.Diagnostics {
 			call, ok := n.(*hclsyntax.FunctionCallExpr)
 			if !ok || !readsFile[call.Name] || len(call.Args) == 0 {
@@ -102,16 +106,23 @@ func run(pass *analysis.Pass) (any, error) {
 				return nil
 			}
 
-			full := filepath.Join(dir, filepath.FromSlash(path))
-			if reported[full] || exists(full) {
-				return nil
+			if !exists(filepath.Join(dir, filepath.FromSlash(path))) {
+				missing[at.Start.Byte+1] = path
 			}
-
-			reported[full] = true
-			pass.Reportf(c.Pos(at.Start.Byte+1), "%s does not exist: a test reads files from its own folder", path)
 
 			return nil
 		})
+
+		// each file once, where it is first read
+		for _, at := range slices.Sorted(maps.Keys(missing)) {
+			full := filepath.Join(dir, filepath.FromSlash(missing[at]))
+			if reported[full] {
+				continue
+			}
+
+			reported[full] = true
+			pass.Reportf(c.Pos(at), "%s does not exist: a test reads files from its own folder", missing[at])
+		}
 	}
 
 	return nil, nil
