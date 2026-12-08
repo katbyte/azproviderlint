@@ -23,6 +23,7 @@ import (
 	AZT019 "github.com/katbyte/azproviderlint/checks/AZT/AZT019_test_config_slash_comment"
 	AZT020 "github.com/katbyte/azproviderlint/checks/AZT/AZT020_test_config_name_not_snake_case"
 	AZT021 "github.com/katbyte/azproviderlint/checks/AZT/AZT021_test_config_quoted_reference"
+	AZT022 "github.com/katbyte/azproviderlint/checks/AZT/AZT022_test_harness_called_directly"
 )
 
 // Checks contains all AZT (acceptance testing) analyzers.
@@ -46,4 +47,5 @@ var Checks = []*analysis.Analyzer{
 	AZT019.Analyzer,
 	AZT020.Analyzer,
 	AZT021.Analyzer,
+	AZT022.Analyzer,
 }
