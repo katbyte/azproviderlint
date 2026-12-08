@@ -5,10 +5,27 @@
 # a hash for every file - so it needs gh, curl and python3 only.
 #
 # Usage: ./.scripts/tool-checksums.sh <owner/repo> <tag> <file ending> ...   e.g. koalaman/shellcheck v0.11.0 .tar.xz
+#
+# It ends by printing the hashes now on record. ./.scripts/tool-checksums.sh show prints them and changes nothing.
 set -euo pipefail
 
 sums=.tools/checksums.txt
 python=.tools/checksums-python.txt
+
+# every release file's hash in full; python packages are summed up, as between them they list about eighty files
+function show {
+  echo "==> release files ($sums)"
+  cat "$sums"
+
+  echo
+  echo "==> python packages ($python)"
+  awk '/^[A-Za-z0-9_.-]+==/ { if (name != "") print name ": " count " files, each with a hash"; name = $1; count = 0 } /--hash=sha256:/ { count++ } END { if (name != "") print name ": " count " files, each with a hash" }' "$python"
+}
+
+if [ "${1:-}" = "show" ]; then
+  show
+  exit 0
+fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -38,3 +55,5 @@ done < <(grep -oE '^[A-Za-z0-9_.-]+==[^ ]+' "$python")
 
 mv "$tmp/sums" "$sums"
 mv "$tmp/python" "$python"
+
+show

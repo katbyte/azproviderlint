@@ -134,6 +134,9 @@ tool-checksums: ## Rewrite the hashes that tool downloads are checked against, a
 	@echo "==> Rewriting .tools/checksums.txt and .tools/checksums-python.txt..."
 	@bash .scripts/tool-checksums.sh koalaman/shellcheck $(SHELLCHECK_VERSION) .tar.xz crate-ci/typos $(TYPOS_VERSION) .tar.gz zizmorcore/zizmor $(ZIZMOR_VERSION) .tar.gz
 
+tool-checksums-show: ## Show the hashes that tool downloads are checked against, changing nothing
+	@bash .scripts/tool-checksums.sh show
+
 depscheck: ## Check that go.mod/go.sum and vendor/ are in sync
 	@echo "==> Checking source code with go mod tidy..."
 	@go mod tidy
@@ -168,4 +171,4 @@ cover-html: cover ## Run the unit tests with coverage and open the HTML report
 
 check-all: build test lint actionlint yamllint shellcheck typos depscheck ## Run build + test + all linters + depscheck
 
-.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck typos typos-fix zizmor tool-checksums depscheck check-all install tools test
+.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck typos typos-fix zizmor tool-checksums tool-checksums-show depscheck check-all install tools test
