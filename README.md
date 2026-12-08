@@ -167,6 +167,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT028](checks/AZT/AZT028_test_workaround_no_comment) | a workaround in a test's Terraform must have a comment saying why |
 | [AZT029](checks/AZT/AZT029_test_id_written_out) | a test must not write out a tenant or subscription ID |
 | [AZT030](checks/AZT/AZT030_test_config_call_loop) | test config functions must not call each other for ever |
+| [AZT031](checks/AZT/AZT031_purge_protection_long_retention) | a key vault in a test with purge protection on must have the shortest retention |
 
 ### AZM - State Migrations
 

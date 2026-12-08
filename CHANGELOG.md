@@ -20,6 +20,7 @@
 - add rule `AZT028`: workarounds in a test's Terraform with no comment saying why: sleeps, shell commands, `ignore_changes` and `prevent_deletion_if_contains_resources = false` ([#223](https://github.com/katbyte/azproviderlint/pull/223))
 - add rule `AZT029`: tenant and subscription IDs written out in a test's Terraform ([#224](https://github.com/katbyte/azproviderlint/pull/224))
 - add rule `AZT030`: test config functions that call each other for ever ([#225](https://github.com/katbyte/azproviderlint/pull/225))
+- add rule `AZT031`: key vaults in a test's Terraform with purge protection on and a retention longer than 7 days, with a fix ([#226](https://github.com/katbyte/azproviderlint/pull/226))
 
 ## v0.20.0 (2026-12-02)
 
