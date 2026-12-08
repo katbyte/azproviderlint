@@ -10,6 +10,7 @@
 - add rule `AZT020`: names in a test's Terraform that are not snake_case ([#213](https://github.com/katbyte/azproviderlint/pull/213))
 - add rule `AZT021`: references written in quotes in a test's Terraform, as in `ignore_changes = ["tags"]`, with a fix ([#214](https://github.com/katbyte/azproviderlint/pull/214))
 - add rule `AZT022`: tests that call `resource.Test` or `resource.ParallelTest` themselves ([#215](https://github.com/katbyte/azproviderlint/pull/215))
+- `AZT006`: two configs with different names that hold the same Terraform are now reported too ([#216](https://github.com/katbyte/azproviderlint/pull/216))
 
 ## v0.20.0 (2026-12-02)
 

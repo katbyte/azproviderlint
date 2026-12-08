@@ -1,6 +1,7 @@
 package azt006_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-provider-azurerm/internal/acceptance"
@@ -104,5 +105,103 @@ func testAccThing_updateIdentity(t *testing.T) { // want `testAccThing_updateIde
 
 	data.ResourceTest(t, r, []acceptance.TestStep{
 		{Config: r.complete(data)},
+	})
+}
+
+func (r ThingResource) small(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+resource "azurerm_thing" "test" {
+  name = "acctest-%d"
+  size = 1
+}
+`, data.RandomInteger)
+}
+
+// says what small says, under another name
+func (r ThingResource) smallAgain(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+resource "azurerm_thing" "test" {
+  name = "acctest-%d"
+  size = 1
+}
+`, data.RandomInteger)
+}
+
+func (r ThingResource) large(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+resource "azurerm_thing" "test" {
+  name = "acctest-%d"
+  size = 2
+}
+`, data.RandomInteger)
+}
+
+// the same text, filled with something else
+func (r ThingResource) smallOther(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+resource "azurerm_thing" "test" {
+  name = "acctest-%d"
+  size = 1
+}
+`, data.RandomInteger+1)
+}
+
+// which of two it says is decided when it runs, so what it says cannot be read
+func (r ThingResource) either(data acceptance.TestData, big bool) string {
+	if big {
+		return r.large(data)
+	}
+
+	return fmt.Sprintf(`
+resource "azurerm_thing" "test" {
+  name = "acctest-%d"
+  size = 1
+}
+`, data.RandomInteger)
+}
+
+// Should be flagged: two functions that hold the same Terraform, filled the same way
+func TestAccThing_updateSize(t *testing.T) { // want `TestAccThing_updateSize applies configs that say the same thing, an update test needs a second, different config to apply`
+	data := acceptance.BuildTestData(t, "azurerm_thing", "test")
+	r := ThingResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{Config: r.small(data)},
+		data.ImportStep(),
+		{Config: r.smallAgain(data)},
+		data.ImportStep(),
+	})
+}
+
+// Should NOT be flagged: the Terraform differs
+func TestAccThing_updateSizeUp(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_thing", "test")
+	r := ThingResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{Config: r.small(data)},
+		{Config: r.large(data)},
+	})
+}
+
+// Should NOT be flagged: the same Terraform filled with different values, or called on something else
+func TestAccThing_updateFilled(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_thing", "test")
+	r := ThingResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{Config: r.small(data)},
+		{Config: r.smallOther(data)},
+	})
+}
+
+// Should NOT be flagged: one of the two cannot be read
+func TestAccThing_updateEither(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azurerm_thing", "test")
+	r := ThingResource{}
+
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{Config: r.small(data)},
+		{Config: r.either(data, false)},
 	})
 }
