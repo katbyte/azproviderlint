@@ -12,7 +12,7 @@ tag="${1:?give the release tag, e.g. v0.14.0}"
 # everything between the tag's "## vX.Y.Z (date)" heading and the next heading
 notes="$(awk -v tag="$tag" '$1 == "##" { on = $2 == tag; next } on && (NF || seen) { seen = 1; print }' CHANGELOG.md)"
 
-if [ -z "$notes" ]; then
+if [[ -z "$notes" ]]; then
   echo "CHANGELOG.md has no entries under a \"## $tag\" heading" >&2
   exit 1
 fi

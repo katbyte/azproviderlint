@@ -9,8 +9,10 @@ TEST_TIMEOUT?=15m
 # .tools/go.mod - the single source of truth for make and CI; dependabot keeps them updated
 TOOLS_BIN=.tools/bin
 ACTIONLINT=$(TOOLS_BIN)/actionlint
+CHECKMAKE=$(TOOLS_BIN)/checkmake
 GOFUMPT=$(TOOLS_BIN)/gofumpt
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
+SHFMT=$(TOOLS_BIN)/shfmt
 
 # non-Go tools also live in .tools/bin at pinned versions (dependabot cannot bump them): shellcheck, typos and zizmor are static binaries
 # downloaded from their github releases at the versions here, yamllint is python installed into a repo-local venv from .tools/checksums-python.txt.
@@ -81,7 +83,7 @@ install: ## Install azproviderlint into GOPATH/bin with version info from git
 	@echo "==> installing..."
 	go install -ldflags "-X github.com/katbyte/azproviderlint/version.GitCommit=${GIT_COMMIT} -X github.com/katbyte/azproviderlint/version.Version=${GIT_VERSION}" .
 
-tools: $(ACTIONLINT) $(GOFUMPT) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin
+tools: $(ACTIONLINT) $(CHECKMAKE) $(GOFUMPT) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(SHFMT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin
 
 ##@ Formatting
 fmt: $(GOFUMPT) $(GOLANGCI_LINT) ## Fix Go formatting (gofmt, gofumpt, goimports)
@@ -113,10 +115,26 @@ yamllint: $(YAMLLINT) ## Check YAML files with yamllint (config in .yamllint.yml
 	@echo "==> Checking YAML files with yamllint..."
 	@$(YAMLLINT) -s .
 
-shellcheck: $(SHELLCHECK) ## Check shell scripts with shellcheck
+# shellcheck and shfmt both look at every shell script outside vendor and .tools, found afresh on each run. shellcheck's extra rules are in
+# .shellcheckrc, and shfmt holds the layout to two spaces with case branches indented
+SHELL_SCRIPTS_FIND=find . -name '*.sh' -not -path './vendor/*' -not -path './.tools/*'
+SHFMT_FLAGS=-i 2 -ci
+
+shellcheck: $(SHELLCHECK) ## Check shell scripts with shellcheck (extra rules in .shellcheckrc)
 	@echo "==> Checking shell scripts with shellcheck..."
-	@files=$$(find . -name '*.sh' -not -path './vendor/*' -not -path './.tools/*'); \
-		if [ -z "$$files" ]; then echo "no shell scripts"; else $(SHELLCHECK) $$files; fi
+	@$(SHELLCHECK) $$($(SHELL_SCRIPTS_FIND))
+
+checkmake: $(CHECKMAKE) ## Check this makefile with checkmake (config in .checkmake.ini)
+	@echo "==> Checking the makefile with checkmake..."
+	@$(CHECKMAKE) --config .checkmake.ini makefile || (echo; echo "The makefile has problems. A target that makes no file goes in .PHONY, and no target may be defined twice."; exit 1)
+
+shfmt: $(SHFMT) ## Check shell scripts are formatted with shfmt
+	@echo "==> Checking shell script formatting with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -d $$($(SHELL_SCRIPTS_FIND)) || (echo; echo "Shell scripts are not formatted. Run 'make shfmt-fix' to format them."; exit 1)
+
+shfmt-fix: $(SHFMT) ## Format shell scripts with shfmt
+	@echo "==> Formatting shell scripts with shfmt..."
+	@$(SHFMT) $(SHFMT_FLAGS) -w $$($(SHELL_SCRIPTS_FIND))
 
 typos: $(TYPOS) ## Check all files for spelling mistakes with typos (config in .typos.toml)
 	@echo "==> Checking for typos..."
@@ -169,6 +187,6 @@ cover: ## Run the unit tests with coverage across every package and report the t
 cover-html: cover ## Run the unit tests with coverage and open the HTML report
 	@go tool cover -html=$(COVERDIR)/coverage.out
 
-check-all: build test lint actionlint yamllint shellcheck typos depscheck ## Run build + test + all linters + depscheck
+check-all: build test lint actionlint yamllint shellcheck shfmt checkmake typos depscheck ## Run build + test + all linters + depscheck
 
-.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck typos typos-fix zizmor tool-checksums tool-checksums-show depscheck check-all install tools test
+.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck checkmake shfmt shfmt-fix typos typos-fix zizmor tool-checksums tool-checksums-show depscheck check-all install tools test

@@ -13,12 +13,18 @@ BRANCH="${BRANCH:-badges}"
 # shields' own palette, so the badge reads the way people expect
 colour() {
   local n=${1%%.*}
-  if   [ "$n" -ge 90 ]; then echo brightgreen
-  elif [ "$n" -ge 80 ]; then echo green
-  elif [ "$n" -ge 70 ]; then echo yellowgreen
-  elif [ "$n" -ge 60 ]; then echo yellow
-  elif [ "$n" -ge 50 ]; then echo orange
-  else echo red
+  if [[ "$n" -ge 90 ]]; then
+    echo brightgreen
+  elif [[ "$n" -ge 80 ]]; then
+    echo green
+  elif [[ "$n" -ge 70 ]]; then
+    echo yellowgreen
+  elif [[ "$n" -ge 60 ]]; then
+    echo yellow
+  elif [[ "$n" -ge 50 ]]; then
+    echo orange
+  else
+    echo red
   fi
 }
 
@@ -35,12 +41,14 @@ else
   git -C "$tmp/wt" rm -rqf . 2>/dev/null || true
 fi
 
-cat > "$tmp/wt/coverage.json" <<JSON
+badge_colour="$(colour "$PCT")"
+
+cat >"$tmp/wt/coverage.json" <<JSON
 {
   "schemaVersion": 1,
   "label": "coverage",
   "message": "${PCT}%",
-  "color": "$(colour "$PCT")"
+  "color": "${badge_colour}"
 }
 JSON
 
