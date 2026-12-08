@@ -161,6 +161,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT022](checks/AZT/AZT022_test_harness_called_directly) | tests must run through internal/acceptance |
 | [AZT023](checks/AZT/AZT023_resource_group_name_not_random) | resource groups in a test must have a random part in their name |
 | [AZT024](checks/AZT/AZT024_test_expiry_date_written_out) | a test must not write out an expiry date |
+| [AZT025](checks/AZT/AZT025_test_email_domain) | email addresses in a test must be at example.com |
 
 ### AZM - State Migrations
 
