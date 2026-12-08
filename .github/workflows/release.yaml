@@ -28,10 +28,9 @@ jobs:
       # the release notes are the tag's section of the changelog; written outside the checkout, which goreleaser needs clean
       - name: take the release notes from the changelog
         run: bash ./.scripts/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          version: '~> v2'
-          args: release --clean --release-notes ${{ runner.temp }}/release-notes.md
+      # make downloads goreleaser at the version pinned in the makefile and checks it against its hash in .tools/checksums.txt
+      - name: run goreleaser
+        run: make .tools/bin/goreleaser && .tools/bin/goreleaser release --clean --release-notes "$RUNNER_TEMP/release-notes.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: export artifact hashes for the attestation and slsa provenance

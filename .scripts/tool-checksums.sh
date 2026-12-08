@@ -4,7 +4,8 @@
 # for yamllint and what it needs. Run it after changing a pinned version and commit the result. Nothing is downloaded - GitHub and PyPI publish
 # a hash for every file - so it needs gh, curl and python3 only.
 #
-# Usage: ./.scripts/tool-checksums.sh <owner/repo> <tag> <file ending> ...   e.g. koalaman/shellcheck v0.11.0 .tar.xz
+# Usage: ./.scripts/tool-checksums.sh <owner/repo> <tag> <pattern matching the files to list> ...
+#   e.g. koalaman/shellcheck v0.11.0 'shellcheck-v0.11.0\.(darwin|linux)\.(aarch64|x86_64)\.tar\.xz'
 #
 # It ends by printing the hashes now on record. ./.scripts/tool-checksums.sh show prints them and changes nothing.
 set -euo pipefail
@@ -30,15 +31,15 @@ fi
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-# release files: the macOS and Linux ones for arm64 and x86_64, keyed by repo and tag so a version bump shows in the diff
+# release files: the four each pattern matches, macOS and Linux for arm64 and x86_64, keyed by repo and tag so a version bump shows in the diff
 while [ "$#" -gt 0 ]; do
-  repo="$1" tag="$2" ending="$3"
+  repo="$1" tag="$2" pattern="$3"
   shift 3
 
-  gh api "repos/$repo/releases/tags/$tag" --jq '.assets[] | "\(.digest)  \(.name)"' | awk -v key="$repo/$tag/" -v ending="$ending" '$2 ~ /darwin|linux/ && $2 ~ /aarch64|x86_64/ && substr($2, length($2) - length(ending) + 1) == ending { sub(/^sha256:/, "", $1); print $1 "  " key $2 }' > "$tmp/one"
+  gh api "repos/$repo/releases/tags/$tag" --jq '.assets[] | "\(.digest)  \(.name)"' | pattern="$pattern" awk -v key="$repo/$tag/" '$2 ~ ("^(" ENVIRON["pattern"] ")$") { sub(/^sha256:/, "", $1); print $1 "  " key $2 }' > "$tmp/one"
 
   if [ "$(awk 'length($1) == 64' "$tmp/one" | wc -l)" -ne 4 ]; then
-    echo "expected a hash for 4 files of $repo $tag ending $ending, got:" >&2
+    echo "expected a hash for 4 files of $repo $tag matching $pattern, got:" >&2
     cat "$tmp/one" >&2
     exit 1
   fi

@@ -10,6 +10,8 @@ on:
       - 'go.mod'
       - 'go.sum'
       - 'vendor/**'
+      - '.tools/go.mod'
+      - 'makefile'
       - '.github/workflows/pr-govulncheck.yaml'
   schedule:
     - cron: '17 4 * * 1' # weekly, so new CVEs against unchanged code still get flagged
@@ -21,6 +23,11 @@ jobs:
   govulncheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: ./.go-version
+      # make builds govulncheck at the version pinned in .tools/go.mod
+      - run: make govulncheck

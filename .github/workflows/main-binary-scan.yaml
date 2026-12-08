@@ -31,17 +31,8 @@ jobs:
           gh release download --pattern '*linux_amd64.tar.gz' --dir release
           tar -xzf release/*.tar.gz -C release
           rm release/*.tar.gz
-      # rootfs, not fs: fs mode does not read go binaries. unfixed findings are skipped because nothing can
-      # clear them; anything else triaged out goes in .github/trivyignore with a reason
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: rootfs
-          scan-ref: release
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          trivyignores: .github/trivyignore
-          exit-code: 1
+      # make downloads trivy at the version pinned in the makefile and checks it against its hash in .tools/checksums.txt
+      - run: make trivy DIR=release
 
   main:
     name: build of main
@@ -54,12 +45,4 @@ jobs:
         with:
           go-version-file: ./.go-version
       - run: go build -o out/azproviderlint .
-      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: rootfs
-          scan-ref: out
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          trivyignores: .github/trivyignore
-          exit-code: 1
+      - run: make trivy DIR=out

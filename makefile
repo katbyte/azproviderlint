@@ -10,16 +10,21 @@ TEST_TIMEOUT?=15m
 TOOLS_BIN=.tools/bin
 ACTIONLINT=$(TOOLS_BIN)/actionlint
 GOFUMPT=$(TOOLS_BIN)/gofumpt
+GOVULNCHECK=$(TOOLS_BIN)/govulncheck
 GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
 
-# non-Go tools also live in .tools/bin at pinned versions (dependabot cannot bump them): shellcheck, typos and zizmor are static binaries
-# downloaded from their github releases at the versions here, yamllint is python installed into a repo-local venv from .tools/checksums-python.txt.
-# every download is checked against a hash kept in the repo and is not used when it differs. to upgrade one: change its version, run
-# `make tool-checksums`, commit both - without the second step the next build stops. all rebuild when this makefile changes.
+# non-Go tools also live in .tools/bin at pinned versions (dependabot cannot bump them): goreleaser, shellcheck, trivy, typos and zizmor are static
+# binaries downloaded from their github releases at the versions here, yamllint is python installed into a repo-local venv from
+# .tools/checksums-python.txt. every download is checked against a hash kept in the repo and is not used when it differs. to upgrade one: change
+# its version, run `make tool-checksums`, commit both - without the second step the next build stops. all rebuild when this makefile changes.
+GORELEASER_VERSION=v2.20.3
 SHELLCHECK_VERSION=v0.11.0
+TRIVY_VERSION=v0.76.2
 TYPOS_VERSION=v1.50.1
 ZIZMOR_VERSION=v1.30.1
+GORELEASER=$(TOOLS_BIN)/goreleaser
 SHELLCHECK=$(TOOLS_BIN)/shellcheck
+TRIVY=$(TOOLS_BIN)/trivy
 TYPOS=$(TOOLS_BIN)/typos
 YAMLLINT=$(TOOLS_BIN)/yamllint
 ZIZMOR=$(TOOLS_BIN)/zizmor
@@ -39,11 +44,24 @@ $(GOLANGCI_LINT_MODULES): .tools/.custom-gcl.yml $(GOLANGCI_LINT) $(shell find c
 	@echo "==> building golangci-lint with plugins (versions pinned in .tools/.custom-gcl.yml)..."
 	@cd .tools && bin/golangci-lint custom
 
+$(GORELEASER): makefile
+	@echo "==> downloading goreleaser $(GORELEASER_VERSION)..."
+	@mkdir -p $(TOOLS_BIN)
+	@arch=$$(uname -m); [ "$$arch" = "aarch64" ] && arch=arm64; \
+		bash .scripts/tool-download.sh goreleaser/goreleaser $(GORELEASER_VERSION) "goreleaser_$$(uname)_$$arch.tar.gz" goreleaser $@
+
 $(SHELLCHECK): makefile
 	@echo "==> downloading shellcheck $(SHELLCHECK_VERSION)..."
 	@mkdir -p $(TOOLS_BIN)
 	@os=$$(uname | tr 'A-Z' 'a-z'); arch=$$(uname -m); [ "$$arch" = "arm64" ] && arch=aarch64; \
 		bash .scripts/tool-download.sh koalaman/shellcheck $(SHELLCHECK_VERSION) "shellcheck-$(SHELLCHECK_VERSION).$$os.$$arch.tar.xz" shellcheck-$(SHELLCHECK_VERSION)/shellcheck $@
+
+$(TRIVY): makefile
+	@echo "==> downloading trivy $(TRIVY_VERSION)..."
+	@mkdir -p $(TOOLS_BIN)
+	@case "$$(uname)" in Darwin) os=macOS;; *) os=Linux;; esac; \
+		case "$$(uname -m)" in x86_64) arch=64bit;; *) arch=ARM64;; esac; \
+		bash .scripts/tool-download.sh aquasecurity/trivy $(TRIVY_VERSION) "trivy_$(TRIVY_VERSION:v%=%)_$$os-$$arch.tar.gz" trivy $@
 
 $(TYPOS): makefile
 	@echo "==> downloading typos $(TYPOS_VERSION)..."
@@ -81,7 +99,7 @@ install: ## Install azproviderlint into GOPATH/bin with version info from git
 	@echo "==> installing..."
 	go install -ldflags "-X github.com/katbyte/azproviderlint/version.GitCommit=${GIT_COMMIT} -X github.com/katbyte/azproviderlint/version.Version=${GIT_VERSION}" .
 
-tools: $(ACTIONLINT) $(GOFUMPT) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin
+tools: $(ACTIONLINT) $(GOFUMPT) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GORELEASER) $(GOVULNCHECK) $(SHELLCHECK) $(TRIVY) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin
 
 ##@ Formatting
 fmt: $(GOFUMPT) $(GOLANGCI_LINT) ## Fix Go formatting (gofmt, gofumpt, goimports)
@@ -130,9 +148,19 @@ zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor
 	@echo "==> Auditing workflows with zizmor..."
 	@$(ZIZMOR) .
 
+govulncheck: $(GOVULNCHECK) ## Check the code for known vulnerabilities it can reach, with govulncheck
+	@echo "==> Checking for known vulnerabilities with govulncheck..."
+	@$(GOVULNCHECK) ./...
+
+# rootfs, not fs: fs mode does not read go binaries. unfixed findings are skipped because nothing can clear them; anything else triaged out goes
+# in .github/trivyignore with a reason
+trivy: $(TRIVY) ## Scan the binaries in DIR for known vulnerabilities with trivy, e.g. make trivy DIR=out
+	@echo "==> Scanning $(DIR) for known vulnerabilities with trivy..."
+	@$(TRIVY) rootfs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .github/trivyignore --exit-code 1 $(DIR)
+
 tool-checksums: ## Rewrite the hashes that tool downloads are checked against, after changing a pinned version (needs gh)
 	@echo "==> Rewriting .tools/checksums.txt and .tools/checksums-python.txt..."
-	@bash .scripts/tool-checksums.sh koalaman/shellcheck $(SHELLCHECK_VERSION) .tar.xz crate-ci/typos $(TYPOS_VERSION) .tar.gz zizmorcore/zizmor $(ZIZMOR_VERSION) .tar.gz
+	@bash .scripts/tool-checksums.sh goreleaser/goreleaser $(GORELEASER_VERSION) 'goreleaser_(Darwin|Linux)_(arm64|x86_64)\.tar\.gz' koalaman/shellcheck $(SHELLCHECK_VERSION) 'shellcheck-$(SHELLCHECK_VERSION)\.(darwin|linux)\.(aarch64|x86_64)\.tar\.xz' aquasecurity/trivy $(TRIVY_VERSION) 'trivy_$(TRIVY_VERSION:v%=%)_(Linux|macOS)-(64bit|ARM64)\.tar\.gz' crate-ci/typos $(TYPOS_VERSION) 'typos-$(TYPOS_VERSION)-(aarch64|x86_64)-(apple-darwin|unknown-linux-musl)\.tar\.gz' zizmorcore/zizmor $(ZIZMOR_VERSION) 'zizmor-(aarch64|x86_64)-(apple-darwin|unknown-linux-gnu)\.tar\.gz'
 
 tool-checksums-show: ## Show the hashes that tool downloads are checked against, changing nothing
 	@bash .scripts/tool-checksums.sh show
@@ -171,4 +199,4 @@ cover-html: cover ## Run the unit tests with coverage and open the HTML report
 
 check-all: build test lint actionlint yamllint shellcheck typos depscheck ## Run build + test + all linters + depscheck
 
-.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck typos typos-fix zizmor tool-checksums tool-checksums-show depscheck check-all install tools test
+.PHONY: default all help fmt goimports build lint lint-fix actionlint yamllint shellcheck typos typos-fix zizmor govulncheck trivy tool-checksums tool-checksums-show depscheck check-all install tools test
