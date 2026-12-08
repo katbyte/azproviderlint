@@ -20,6 +20,7 @@ linters:
     - bidichk # checks for dangerous unicode character sequences
     - bodyclose # checks whether HTTP response bodies are closed
     - canonicalheader # checks that net/http.Header keys use canonical form (e.g. Content-Type)
+    - contextcheck # checks a function that has a context passes it on, and does not start a new one
     - copyloopvar # detects range loop variables that are overwritten in the loop body
     - decorder # check declaration order and count of types, constants, variables and functions.
     - durationcheck # check for common mistakes when working with time.Duration
@@ -36,6 +37,7 @@ linters:
     - gocritic # linter for Go source code that specializes in simplifying code
     - govet # reports suspicious constructs. It is roughly the same as 'go vet' (replaced vet and vetshadow)
     - gosec # Gosec is a security linter for Go source code
+    - iface # finds two interfaces in one package that list the same methods
     - ineffassign # detects when assignments to existing variables are not used
     - intrange # finds for loops that could use Go 1.22+ integer ranges (for i := range n)
     - misspell # finds commonly misspelled English words.
