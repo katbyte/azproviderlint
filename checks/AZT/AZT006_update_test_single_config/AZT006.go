@@ -56,14 +56,14 @@ func run(pass *analysis.Pass) (any, error) {
 		}
 
 		// the text, and the Go value that fills each placeholder in it
-		text := in[0].Lit.Value
+		parts := []string{in[0].Lit.Value}
 		for _, v := range in[0].Verbs {
 			if v.Arg != nil {
-				text += "\x00" + types.ExprString(v.Arg)
+				parts = append(parts, types.ExprString(v.Arg))
 			}
 		}
 
-		says[fn] = text
+		says[fn] = strings.Join(parts, "\x00")
 	}
 
 	for _, file := range pass.Files {
@@ -105,13 +105,15 @@ func run(pass *analysis.Pass) (any, error) {
 						said := text
 						if call, ok := ast.Unparen(kv.Value).(*ast.CallExpr); ok {
 							if fn := astx.CalledFunc(pass, call); fn != nil && says[fn.Origin()] != "" {
-								said = says[fn.Origin()]
+								parts := []string{says[fn.Origin()]}
 								if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-									said += "\x00" + types.ExprString(sel.X)
+									parts = append(parts, types.ExprString(sel.X))
 								}
 								for _, arg := range call.Args {
-									said += "\x00" + types.ExprString(arg)
+									parts = append(parts, types.ExprString(arg))
 								}
+
+								said = strings.Join(parts, "\x00")
 							}
 						}
 
