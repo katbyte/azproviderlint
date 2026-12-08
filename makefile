@@ -126,9 +126,9 @@ typos-fix: $(TYPOS) ## Fix spelling mistakes found by typos
 	@echo "==> Fixing typos..."
 	@$(TYPOS) --write-changes
 
-zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor
+zizmor: $(ZIZMOR) ## Audit GitHub workflows for security issues with zizmor in strict mode (config in .github/zizmor.yml)
 	@echo "==> Auditing workflows with zizmor..."
-	@$(ZIZMOR) .
+	@$(ZIZMOR) --pedantic .
 
 tool-checksums: ## Rewrite the hashes that tool downloads are checked against, after changing a pinned version (needs gh)
 	@echo "==> Rewriting .tools/checksums.txt and .tools/checksums-python.txt..."

@@ -2,13 +2,19 @@ name: workflow security audit
 
 # Audits .github/workflows/ with zizmor (template injection, credential persistence, excessive
 # permissions, dangerous triggers). Complements actionlint, which covers syntax, expressions and
-# shell but not these. make downloads the version pinned in the makefile.
+# shell but not these. make downloads the version pinned in the makefile. Given the job's read-only token it also asks
+# GitHub about each action in use: a pinned commit that is not in the action's own repo, a version with a published
+# warning, a version comment that does not match the pin. It runs in strict mode, and only the actions listed in
+# .github/zizmor.yml may be used.
 
 on:
   push:
     branches: [ 'main' ]
   pull_request:
     types: ['opened', 'synchronize']
+  # weekly, since a warning about an action can be published long after it was pinned
+  schedule:
+    - cron: '23 7 * * 1'
 
 permissions:
   contents: read
@@ -19,9 +25,12 @@ concurrency:
 
 jobs:
   workflow-zizmor:
+    name: workflow-zizmor
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: make zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
