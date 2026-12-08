@@ -17,6 +17,7 @@
 - add rule `AZT025`: email addresses in a test's Terraform at a domain someone owns, such as `email.com`, with a fix ([#220](https://github.com/katbyte/azproviderlint/pull/220))
 - add rule `AZT026`: a plain placeholder after a numbered one in a test's Terraform, as in `%d` after `%[1]d` ([#221](https://github.com/katbyte/azproviderlint/pull/221))
 - add rule `AZT027`: names typed out again in a test's Terraform where a reference belongs, as in `resource_group_name = "acctestRG-%d"` ([#222](https://github.com/katbyte/azproviderlint/pull/222))
+- add rule `AZT028`: workarounds in a test's Terraform with no comment saying why: sleeps, shell commands, `ignore_changes` and `prevent_deletion_if_contains_resources = false` ([#223](https://github.com/katbyte/azproviderlint/pull/223))
 
 ## v0.20.0 (2026-12-02)
 

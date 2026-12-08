@@ -164,6 +164,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT025](checks/AZT/AZT025_test_email_domain) | email addresses in a test must be at example.com |
 | [AZT026](checks/AZT/AZT026_test_config_mixed_placeholders) | a test's Terraform must not use a plain placeholder after a numbered one |
 | [AZT027](checks/AZT/AZT027_test_name_repeated) | a test's Terraform must refer to a resource, not repeat its name |
+| [AZT028](checks/AZT/AZT028_test_workaround_no_comment) | a workaround in a test's Terraform must have a comment saying why |
 
 ### AZM - State Migrations
 
