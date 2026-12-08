@@ -1,6 +1,6 @@
 # AZT016 - a test must not write out a region
 
-AZT016 reports `location = "westus"` and the like in a test's Terraform.
+AZT016 reports `location = "westus"` and the like in a test's Terraform, and a location filled in with a region typed out in the Go.
 
 The regions the tests run in are a setting, so they can be moved when a region runs out of quota or a subscription is not allowed in it. A test with its own region ignores the setting and fails there, for a reason that has nothing to do with the resource.
 
@@ -13,6 +13,17 @@ resource "azurerm_resource_group" "test" {
   location = "westus"
 }
 `, data.RandomInteger)
+```
+
+A region passed in from the Go is written out all the same:
+
+```go
+	return fmt.Sprintf(`
+resource "azurerm_resource_group" "test" {
+  name     = "acctestRG-%d"
+  location = "%s"
+}
+`, data.RandomInteger, "westus")
 ```
 
 ## Passing Code
@@ -33,7 +44,7 @@ Every string in a `_test.go` file that holds Terraform and parses. A `%d` or `%s
 Only a property named `location` is looked at, in a resource or in a block inside one. Not reported:
 
 - `location = "global"`, in any case, which is where resources that live in no region are put
-- a location filled in or taken from another resource
+- a location filled in with anything but a typed-out string or a constant, or taken from another resource
 - other properties, such as `data_location = "United States"`, which hold things that are not regions
 
 ## No fix
