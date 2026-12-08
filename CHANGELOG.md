@@ -8,6 +8,7 @@
 - add rule `AZT018`: an index written with a dot in a test's Terraform, as in `list.0.id`, with a fix ([#211](https://github.com/katbyte/azproviderlint/pull/211))
 - add rule `AZT019`: comments in a test's Terraform that start with `//`, with a fix ([#212](https://github.com/katbyte/azproviderlint/pull/212))
 - add rule `AZT020`: names in a test's Terraform that are not snake_case ([#213](https://github.com/katbyte/azproviderlint/pull/213))
+- add rule `AZT021`: references written in quotes in a test's Terraform, as in `ignore_changes = ["tags"]`, with a fix ([#214](https://github.com/katbyte/azproviderlint/pull/214))
 
 ## v0.20.0 (2026-12-02)
 

@@ -157,6 +157,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT018](checks/AZT/AZT018_test_config_legacy_index) | a test's Terraform must write an index in brackets |
 | [AZT019](checks/AZT/AZT019_test_config_slash_comment) | comments in a test's Terraform must start with # |
 | [AZT020](checks/AZT/AZT020_test_config_name_not_snake_case) | names in a test's Terraform must be snake_case |
+| [AZT021](checks/AZT/AZT021_test_config_quoted_reference) | a test's Terraform must not write a reference in quotes |
 
 ### AZM - State Migrations
 
