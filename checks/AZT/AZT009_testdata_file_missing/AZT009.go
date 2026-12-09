@@ -1,24 +1,37 @@
-// Package AZT009 defines an analyzer that reports a test naming a testdata file that is not there.
+// Package AZT009 defines an analyzer that reports a test naming a file that is not there.
 package AZT009
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
+	"github.com/hashicorp/hcl/v2"
+	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"golang.org/x/tools/go/analysis"
 
 	"github.com/katbyte/azproviderlint/checks/azignore"
+	"github.com/katbyte/azproviderlint/lib/testconfig"
 	"github.com/katbyte/azproviderlint/lib/testdatarefs"
 )
 
-// Analyzer checks that every testdata file a test names exists. A test runs in its own folder, so `testdata/cert.pfx` means the file next to the
-// test, and a test moved to another folder without its test data only fails once it is run.
+// Analyzer checks that every testdata file a test names exists, and every file its Terraform reads from any other folder. A test runs in its
+// own folder, so `testdata/cert.pfx` means the file next to the test, and a test moved to another folder without its files only fails once
+// it is run.
 var Analyzer = &analysis.Analyzer{
-	Name: "AZT009",
-	Doc:  "check that the testdata files a test names exist",
-	URL:  "https://github.com/katbyte/azproviderlint/blob/main/checks/AZT/AZT009_testdata_file_missing/README.md",
-	Run:  run,
+	Name:     "AZT009",
+	Doc:      "check that the files a test names exist",
+	URL:      "https://github.com/katbyte/azproviderlint/blob/main/checks/AZT/AZT009_testdata_file_missing/README.md",
+	Requires: []*analysis.Analyzer{testconfig.Analyzer},
+	Run:      run,
+}
+
+// Terraform's functions that read a file, whose first argument is its path
+var readsFile = map[string]bool{
+	"file": true, "filebase64": true, "filebase64sha256": true, "filebase64sha512": true, "filemd5": true, "filesha1": true, "filesha256": true,
+	"filesha512": true, "templatefile": true,
 }
 
 // how many folders up to look for the file a test meant
@@ -58,6 +71,57 @@ func run(pass *analysis.Pass) (any, error) {
 			}
 
 			pass.Reportf(ref.Pos, "%s does not exist: a test reads test data from its own folder", ref.Text)
+		}
+	}
+
+	// what a test's Terraform reads from a folder other than testdata, which the above has already looked at
+	reported := map[string]bool{}
+	configs, _ := pass.ResultOf[testconfig.Analyzer].(testconfig.Configs)
+	for _, c := range configs {
+		if c.Ignored(pass, ignored) {
+			continue
+		}
+
+		dir := filepath.Dir(pass.Fset.Position(c.Lit.Pos()).Filename)
+
+		// the paths that are not there, by where they are written. They are not found in the order they are written in
+		missing := map[int]string{}
+		_ = hclsyntax.VisitAll(c.Body, func(n hclsyntax.Node) hcl.Diagnostics {
+			call, ok := n.(*hclsyntax.FunctionCallExpr)
+			if !ok || !readsFile[call.Name] || len(call.Args) == 0 {
+				return nil
+			}
+
+			// the path as written, less the quotes and Terraform's name for the folder of the test
+			at := call.Args[0].Range()
+			text := c.Text(at)
+			if len(text) < 2 || text[0] != '"' || text[len(text)-1] != '"' {
+				return nil
+			}
+
+			path := strings.TrimPrefix(text[1:len(text)-1], "${path.module}/")
+
+			// a path finished at run time, one from the root or the home folder, and one the above covers
+			if path == "" || strings.ContainsAny(path, "$%*~") || strings.HasPrefix(path, "/") || strings.Contains(path, "testdata") {
+				return nil
+			}
+
+			if !exists(filepath.Join(dir, filepath.FromSlash(path))) {
+				missing[at.Start.Byte+1] = path
+			}
+
+			return nil
+		})
+
+		// each file once, where it is first read
+		for _, at := range slices.Sorted(maps.Keys(missing)) {
+			full := filepath.Join(dir, filepath.FromSlash(missing[at]))
+			if reported[full] {
+				continue
+			}
+
+			reported[full] = true
+			pass.Reportf(c.Pos(at), "%s does not exist: a test reads files from its own folder", missing[at])
 		}
 	}
 
