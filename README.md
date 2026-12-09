@@ -146,22 +146,12 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT006](checks/AZT/AZT006_update_test_single_config) | update tests must apply two different configs |
 | [AZT007](checks/AZT/AZT007_stray_acc_in_test_name) | acceptance test names must not carry a second Acc |
 | [AZT008](checks/AZT/AZT008_test_file_not_named_after_resource) | acceptance tests must be in a file named after the resource's file |
-| [AZT009](checks/AZT/AZT009_testdata_file_missing) | files a test names must exist |
+| [AZT009](checks/AZT/AZT009_testdata_file_missing) | testdata files a test names must exist |
 | [AZT010](checks/AZT/AZT010_testdata_file_unused) | testdata files must be named by a test |
 | [AZT011](checks/AZT/AZT011_test_callback_poll_without_deadline) | a test callback must give its context a deadline before polling with it |
 | [AZT012](checks/AZT/AZT012_test_step_missing_exists_or_import) | each step of a resource's test must check the resource exists and be followed by an import step, and each step of a data source's must check a value and not be |
 | [AZT013](checks/AZT/AZT013_test_resource_struct_name) | an acceptance test's resource struct must be named after the resource |
 | [AZT015](checks/AZT/AZT015_resource_group_not_named_acctest) | resource groups in a test must be named acctest |
-| [AZT016](checks/AZT/AZT016_test_location_written_out) | a test must not write out a region |
-| [AZT017](checks/AZT/AZT017_test_config_interpolation_only) | a test's Terraform must not wrap a lone expression in quotes |
-| [AZT018](checks/AZT/AZT018_test_config_legacy_index) | a test's Terraform must write an index in brackets |
-| [AZT019](checks/AZT/AZT019_test_config_slash_comment) | comments in a test's Terraform must start with # |
-| [AZT020](checks/AZT/AZT020_test_config_name_not_snake_case) | names in a test's Terraform must be snake_case |
-| [AZT021](checks/AZT/AZT021_test_config_quoted_reference) | a test's Terraform must not write a reference in quotes |
-| [AZT022](checks/AZT/AZT022_test_harness_called_directly) | tests must run through internal/acceptance |
-| [AZT023](checks/AZT/AZT023_resource_group_name_not_random) | resource groups in a test must have a random part in their name |
-| [AZT024](checks/AZT/AZT024_test_expiry_date_written_out) | a test must not write out an expiry date |
-| [AZT025](checks/AZT/AZT025_test_email_domain) | email addresses in a test must be at example.com |
 | [AZT026](checks/AZT/AZT026_test_config_mixed_placeholders) | a test's Terraform must not use a plain placeholder after a numbered one |
 
 ### AZM - State Migrations
