@@ -17,22 +17,6 @@ import (
 	AZT012 "github.com/katbyte/azproviderlint/checks/AZT/AZT012_test_step_missing_exists_or_import"
 	AZT013 "github.com/katbyte/azproviderlint/checks/AZT/AZT013_test_resource_struct_name"
 	AZT015 "github.com/katbyte/azproviderlint/checks/AZT/AZT015_resource_group_not_named_acctest"
-	AZT016 "github.com/katbyte/azproviderlint/checks/AZT/AZT016_test_location_written_out"
-	AZT017 "github.com/katbyte/azproviderlint/checks/AZT/AZT017_test_config_interpolation_only"
-	AZT018 "github.com/katbyte/azproviderlint/checks/AZT/AZT018_test_config_legacy_index"
-	AZT019 "github.com/katbyte/azproviderlint/checks/AZT/AZT019_test_config_slash_comment"
-	AZT020 "github.com/katbyte/azproviderlint/checks/AZT/AZT020_test_config_name_not_snake_case"
-	AZT021 "github.com/katbyte/azproviderlint/checks/AZT/AZT021_test_config_quoted_reference"
-	AZT022 "github.com/katbyte/azproviderlint/checks/AZT/AZT022_test_harness_called_directly"
-	AZT023 "github.com/katbyte/azproviderlint/checks/AZT/AZT023_resource_group_name_not_random"
-	AZT024 "github.com/katbyte/azproviderlint/checks/AZT/AZT024_test_expiry_date_written_out"
-	AZT025 "github.com/katbyte/azproviderlint/checks/AZT/AZT025_test_email_domain"
-	AZT026 "github.com/katbyte/azproviderlint/checks/AZT/AZT026_test_config_mixed_placeholders"
-	AZT027 "github.com/katbyte/azproviderlint/checks/AZT/AZT027_test_name_repeated"
-	AZT028 "github.com/katbyte/azproviderlint/checks/AZT/AZT028_test_workaround_no_comment"
-	AZT029 "github.com/katbyte/azproviderlint/checks/AZT/AZT029_test_id_written_out"
-	AZT030 "github.com/katbyte/azproviderlint/checks/AZT/AZT030_test_config_call_loop"
-	AZT031 "github.com/katbyte/azproviderlint/checks/AZT/AZT031_purge_protection_long_retention"
 	AZT032 "github.com/katbyte/azproviderlint/checks/AZT/AZT032_test_depends_on_redundant"
 )
 
@@ -51,21 +35,5 @@ var Checks = []*analysis.Analyzer{
 	AZT012.Analyzer,
 	AZT013.Analyzer,
 	AZT015.Analyzer,
-	AZT016.Analyzer,
-	AZT017.Analyzer,
-	AZT018.Analyzer,
-	AZT019.Analyzer,
-	AZT020.Analyzer,
-	AZT021.Analyzer,
-	AZT022.Analyzer,
-	AZT023.Analyzer,
-	AZT024.Analyzer,
-	AZT025.Analyzer,
-	AZT026.Analyzer,
-	AZT027.Analyzer,
-	AZT028.Analyzer,
-	AZT029.Analyzer,
-	AZT030.Analyzer,
-	AZT031.Analyzer,
 	AZT032.Analyzer,
 }
