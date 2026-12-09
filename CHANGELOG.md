@@ -3,6 +3,7 @@
 - `AZM004`: a state migration's file is now named for its versions alone, as in `v0_to_v1.go` - set `resource-prefix: true` to keep the resource's name in front ([#199](https://github.com/katbyte/azproviderlint/pull/199))
 - `AZS015`: `line-break` can now be set for `functions`, `actions`, `ephemeral-resources` and `list-resources` on their own - `resources` no longer covers them ([#198](https://github.com/katbyte/azproviderlint/pull/198))
 - add rule `AZT015`: resource groups in a test's Terraform that are not named `acctest` ([#208](https://github.com/katbyte/azproviderlint/pull/208))
+- add rule `AZT028`: workarounds in a test's Terraform with no comment saying why: sleeps, shell commands, `ignore_changes` and `prevent_deletion_if_contains_resources = false` ([#223](https://github.com/katbyte/azproviderlint/pull/223))
 
 ## v0.20.0 (2026-12-02)
 
