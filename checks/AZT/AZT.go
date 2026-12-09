@@ -17,13 +17,6 @@ import (
 	AZT012 "github.com/katbyte/azproviderlint/checks/AZT/AZT012_test_step_missing_exists_or_import"
 	AZT013 "github.com/katbyte/azproviderlint/checks/AZT/AZT013_test_resource_struct_name"
 	AZT015 "github.com/katbyte/azproviderlint/checks/AZT/AZT015_resource_group_not_named_acctest"
-	AZT016 "github.com/katbyte/azproviderlint/checks/AZT/AZT016_test_location_written_out"
-	AZT017 "github.com/katbyte/azproviderlint/checks/AZT/AZT017_test_config_interpolation_only"
-	AZT018 "github.com/katbyte/azproviderlint/checks/AZT/AZT018_test_config_legacy_index"
-	AZT019 "github.com/katbyte/azproviderlint/checks/AZT/AZT019_test_config_slash_comment"
-	AZT020 "github.com/katbyte/azproviderlint/checks/AZT/AZT020_test_config_name_not_snake_case"
-	AZT021 "github.com/katbyte/azproviderlint/checks/AZT/AZT021_test_config_quoted_reference"
-	AZT022 "github.com/katbyte/azproviderlint/checks/AZT/AZT022_test_harness_called_directly"
 )
 
 // Checks contains all AZT (acceptance testing) analyzers.
@@ -41,11 +34,4 @@ var Checks = []*analysis.Analyzer{
 	AZT012.Analyzer,
 	AZT013.Analyzer,
 	AZT015.Analyzer,
-	AZT016.Analyzer,
-	AZT017.Analyzer,
-	AZT018.Analyzer,
-	AZT019.Analyzer,
-	AZT020.Analyzer,
-	AZT021.Analyzer,
-	AZT022.Analyzer,
 }
