@@ -10,8 +10,7 @@ type TestStep struct {
 }
 
 type TestData struct {
-	RandomInteger int
-	ResourceName  string
+	ResourceName string
 }
 
 func BuildTestData(t *testing.T, resourceType, resourceLabel string) TestData {
