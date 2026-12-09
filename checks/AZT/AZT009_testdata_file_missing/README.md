@@ -1,6 +1,6 @@
-# AZT009 - testdata files a test names must exist
+# AZT009 - files a test names must exist
 
-AZT009 reports a test that names a `testdata` file that is not there.
+AZT009 reports a test that names a `testdata` file that is not there, or whose Terraform reads a file from any other folder that is not there.
 
 A test runs in its own folder, so `testdata/winrm.ps1` means the file next to the test. Move a test to another folder without its test data and nothing notices until the test is run.
 
@@ -35,7 +35,9 @@ testdata/winrm.ps1 does not exist: a test reads test data from its own folder, a
 
 Every string in a `_test.go` file is read for `testdata/<name>`, with any `./` or `../` in front, and so is every `//go:embed` line. The path is taken from the folder of the file that names it. `${path.module}/testdata/<name>` means the same folder.
 
-When the file is missing the report says where the nearest file of that name is: in a `testdata` folder above first, then in one beside the test's folder.
+A file in any other folder is looked for when a test's Terraform reads it with `file`, `templatefile`, `filebase64` or another of Terraform's file functions, as in `templatefile("scripts/init.tftpl", {})`.
+
+When a `testdata` file is missing the report says where the nearest file of that name is: in a `testdata` folder above first, then in one beside the test's folder.
 
 Not reported:
 
