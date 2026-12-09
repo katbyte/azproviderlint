@@ -1,6 +1,6 @@
 # AZT006 - update tests must apply two different configs
 
-AZT006 reports a test named for an update step that applies a single config, the same config more than once, or configs that say the same thing under different names.
+AZT006 reports a test named for an update step that applies a single config, or the same config more than once.
 
 An update test exists to run the resource's Update path. With one config it only proves the resource can be created, and with the same config twice the second apply is a no-op plan. Either way the step the test is named for never runs, and the name says it did.
 
@@ -44,9 +44,7 @@ func TestAccThing_update(t *testing.T) {
 
 A test is an update test when a segment of its name after the first underscore starts with `update`: `TestAccThing_update`, `TestAccThing_updateSku`, `testAccThing_list_update`. `TestAccThing_autoUpdateEnabled` is a feature name, not the step, and is left alone. Lowercase `testAcc` helpers count, since sequential tests keep their steps there.
 
-The configs are the `Config` values of the `TestStep` literals in the function body. The same helper with different arguments is a different config.
-
-Two helpers with different names are the same config when they hold the same Terraform, filled with the same values, and are called on and with the same things. That is only looked at where a helper is in the same package, holds one string of Terraform, and has no `if`, `switch` or loop picking what to return. Anything else is compared as written.
+The configs are the `Config` values of the `TestStep` literals in the function body, compared as written. The same helper with different arguments is a different config.
 
 Not reported:
 
