@@ -152,6 +152,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZT012](checks/AZT/AZT012_test_step_missing_exists_or_import) | each step of a resource's test must check the resource exists and be followed by an import step, and each step of a data source's must check a value and not be |
 | [AZT013](checks/AZT/AZT013_test_resource_struct_name) | an acceptance test's resource struct must be named after the resource |
 | [AZT015](checks/AZT/AZT015_resource_group_not_named_acctest) | resource groups in a test must be named acctest |
+| [AZT020](checks/AZT/AZT020_test_config_name_not_snake_case) | names in a test's Terraform must be snake_case |
 
 ### AZM - State Migrations
 
