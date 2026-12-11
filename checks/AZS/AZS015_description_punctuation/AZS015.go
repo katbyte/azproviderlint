@@ -4,9 +4,6 @@ package AZS015
 import (
 	"cmp"
 	"fmt"
-	"go/ast"
-	"go/types"
-	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -33,23 +30,7 @@ var enabled = map[string]*bool{}
 // breaksIn is where a tab or line break is looked for: every description when empty, or only those of the places named.
 var breaksIn = map[string]bool{}
 
-const (
-	lineBreakKind      = "line-break"
-	resources          = "resources"
-	functions          = "functions"
-	actions            = "actions"
-	ephemeralResources = "ephemeral-resources"
-	listResources      = "list-resources"
-	properties         = "properties"
-	lists              = "lists"
-	sets               = "sets"
-)
-
-// places are where a line break can be looked for, as the setting names them.
-var places = []string{resources, functions, actions, ephemeralResources, listResources, properties, lists, sets}
-
-// frameworkPlaces is the place of a framework schema, by the folder its package is in. One not here is a resource's, or a data source's.
-var frameworkPlaces = map[string]string{"action": actions, "ephemeral": ephemeralResources, "list": listResources}
+const lineBreakKind = "line-break"
 
 func init() {
 	for _, kind := range [][2]string{
@@ -76,17 +57,17 @@ func init() {
 	// a line break can also be looked for in some descriptions only
 	on := true
 	enabled[lineBreakKind] = &on
-	Analyzer.Flags.Func(lineBreakKind, "report a tab or line break inside a description: true, false, or where to look out of "+strings.Join(places, ", ")+"; repeat for each (default true)", func(where string) error {
+	Analyzer.Flags.Func(lineBreakKind, "report a tab or line break inside a description: true, false, or where to look out of "+strings.Join(description.Places, ", ")+"; repeat for each (default true)", func(where string) error {
 		switch {
 		case where == "true", where == "false":
 			on = where == "true"
 			clear(breaksIn)
 
-		case slices.Contains(places, where):
+		case slices.Contains(description.Places, where):
 			on, breaksIn[where] = true, true
 
 		default:
-			return fmt.Errorf("%q is not true, false or one of %s", where, strings.Join(places, ", "))
+			return fmt.Errorf("%q is not true, false or one of %s", where, strings.Join(description.Places, ", "))
 		}
 
 		return nil
@@ -147,54 +128,7 @@ var pasted = map[rune][2]string{
 
 func run(pass *analysis.Pass) (any, error) {
 	for _, found := range description.All(pass) {
-		// A description is a resource's when it is its Description() or set on the resource itself, and a property's otherwise, which may be a list
-		// or a set. One set on a function, an action, an ephemeral resource or a list resource is that thing's.
-		place, holds := properties, ""
-		if found.Owner == nil && found.Via == nil {
-			place = resources
-		}
-
-		if found.Owner != nil {
-			t := pass.TypesInfo.TypeOf(found.Owner)
-			if ptr, ok := types.Unalias(t).(*types.Pointer); ok {
-				t = ptr.Elem()
-			}
-
-			if named, ok := types.Unalias(t).(*types.Named); ok && named.Obj().Pkg() != nil {
-				name := named.Obj().Name()
-				switch {
-				case name == "Definition":
-					place = functions
-
-				case name == "Resource":
-					place = resources
-
-				case name == "Schema" && strings.Contains(named.Obj().Pkg().Path(), "/terraform-plugin-framework"):
-					place = resources
-					if of := frameworkPlaces[path.Base(path.Dir(named.Obj().Pkg().Path()))]; of != "" {
-						place = of
-					}
-
-				case name == "Schema":
-					for _, elt := range found.Owner.Elts {
-						if kv, ok := elt.(*ast.KeyValueExpr); ok {
-							key, _ := kv.Key.(*ast.Ident)
-							value, _ := ast.Unparen(kv.Value).(*ast.SelectorExpr)
-							if key != nil && key.Name == "Type" && value != nil {
-								holds = map[string]string{"TypeList": lists, "TypeSet": sets}[value.Sel.Name]
-							}
-						}
-					}
-
-				case strings.HasPrefix(name, "List"):
-					holds = lists
-
-				case strings.HasPrefix(name, "Set"):
-					holds = sets
-				}
-			}
-		}
-
+		place, holds := found.Place(pass)
 		breaks := len(breaksIn) == 0 || breaksIn[place] || breaksIn[holds]
 		for _, finding := range check(found.Text, breaks) {
 			found.Report(pass, finding)
