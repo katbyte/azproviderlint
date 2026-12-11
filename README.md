@@ -128,6 +128,7 @@ Rules are named `AZ`, a category letter, and a number. The letters follow [tfpro
 | [AZS030](checks/AZS/AZS030_feature_flag_in_schema) | a feature flag must not be used inside a schema |
 | [AZS035](checks/AZS/AZS035_secret_property_not_sensitive) | a property named for a secret must be sensitive |
 | [AZS036](checks/AZS/AZS036_removed_property_field_not_tagged) | a deprecated property's model field must be tagged `removedInNextMajorVersion` |
+| [AZS039](checks/AZS/AZS039_sensitive_property_no_write_only) | a sensitive property the user sets must have a write-only property beside it |
 
 ### AZC - Clients & SDK Usage
 

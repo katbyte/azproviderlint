@@ -30,6 +30,7 @@ import (
 	AZS030 "github.com/katbyte/azproviderlint/checks/AZS/AZS030_feature_flag_in_schema"
 	AZS035 "github.com/katbyte/azproviderlint/checks/AZS/AZS035_secret_property_not_sensitive"
 	AZS036 "github.com/katbyte/azproviderlint/checks/AZS/AZS036_removed_property_field_not_tagged"
+	AZS039 "github.com/katbyte/azproviderlint/checks/AZS/AZS039_sensitive_property_no_write_only"
 )
 
 // Checks contains all AZS (schema & typed SDK model) analyzers.
@@ -60,4 +61,5 @@ var Checks = []*analysis.Analyzer{
 	AZS030.Analyzer,
 	AZS035.Analyzer,
 	AZS036.Analyzer,
+	AZS039.Analyzer,
 }
