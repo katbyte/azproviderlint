@@ -2,6 +2,7 @@
 
 - `AZM004`: a state migration's file is now named for its versions alone, as in `v0_to_v1.go` - set `resource-prefix: true` to keep the resource's name in front ([#199](https://github.com/katbyte/azproviderlint/pull/199))
 - `AZS015`: `line-break` can now be set for `functions`, `actions`, `ephemeral-resources` and `list-resources` on their own - `resources` no longer covers them ([#198](https://github.com/katbyte/azproviderlint/pull/198))
+- add rule `AZP009`: resources and data sources with sensitive values Azure fills in that have no ephemeral resource to read them ([#233](https://github.com/katbyte/azproviderlint/pull/233))
 
 ## v0.20.0 (2026-12-02)
 
