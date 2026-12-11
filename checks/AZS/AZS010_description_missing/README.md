@@ -79,8 +79,8 @@ func (ThingResource) Description() string { return "Manages a Thing." }
 - a plugin SDK resource or data source: a `pluginsdk.Resource` that sets `Read`
 - a plugin SDK property or block: a `pluginsdk.Schema`, in a schema map or returned by a helper
 - a typed resource or data source: a type with a `ResourceType()` method needs a `Description() string` method
-- a framework schema, and each attribute and block in it: `Description` or `MarkdownDescription`
-- a provider function and each of its parameters: `Description` or `MarkdownDescription`
+- a framework schema, and each attribute and block in it: `Description` or `MarkdownDescription`, or the one `use` names
+- a provider function and each of its parameters: `Description` or `MarkdownDescription`, or the one `use` names
 
 Provider and `features` block properties count too.
 
@@ -96,7 +96,52 @@ A description that is there but empty is [AZS011](../AZS011_description_blank)'s
 
 ## Fix
 
-None is offered. Write the description.
+None is offered for a missing description. Write it.
+
+With `use` set to one field, a description set with the other is renamed to it.
+
+## Options
+
+| Option | Default | Effect |
+|---|---|---|
+| `use` | `either` | the field a description has to be set with where there is a choice: `either`, `Description`, `MarkdownDescription` or `both` |
+| `places` | everywhere | where to look, as one place or a list of them (see below) |
+
+There is a choice on framework schemas, attributes and blocks, and on provider functions and their parameters. The plugin SDK has only `Description`, so it is always enough there.
+
+```go
+"name": schema.StringAttribute{
+	MarkdownDescription: "The name of the Thing.",
+},
+```
+
+```text
+property "name" is described with MarkdownDescription - use Description
+```
+
+```yaml
+          AZS010:
+            use: Description
+            places: [resources, properties]
+```
+
+```bash
+azproviderlint -AZS010.use=Description -AZS010.places=resources -AZS010.places=properties ./...
+```
+
+The places are:
+
+| Place | The description of |
+|---|---|
+| `resources` | a resource or data source |
+| `functions` | a provider function |
+| `actions` | an action |
+| `ephemeral-resources` | an ephemeral resource |
+| `list-resources` | a list resource |
+| `properties` | any property or block, a function's parameters included |
+| `lists`, `sets` | a list or set property or block |
+
+See the [root README](../../../README.md#options) for where the settings go.
 
 ## Ignoring Reports
 

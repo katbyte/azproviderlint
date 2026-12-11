@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/katbyte/azproviderlint/lib/description"
 	"golang.org/x/tools/go/analysis/analysistest"
 )
 
@@ -171,7 +172,7 @@ func TestAZS015(t *testing.T) {
 	}
 
 	// a line break can be looked for in some places only
-	for _, where := range places {
+	for _, where := range description.Places {
 		if err := Analyzer.Flags.Set(lineBreakKind, where); err != nil {
 			t.Fatal(err)
 		}
@@ -182,13 +183,13 @@ func TestAZS015(t *testing.T) {
 		}
 	}
 
-	for _, where := range []string{resources, lists} {
+	for _, where := range []string{"resources", "lists"} {
 		if err := Analyzer.Flags.Set(lineBreakKind, where); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	if len(breaksIn) != 2 || !breaksIn[resources] || !breaksIn[lists] {
+	if len(breaksIn) != 2 || !breaksIn["resources"] || !breaksIn["lists"] {
 		t.Errorf("two places given: got %v", breaksIn)
 	}
 

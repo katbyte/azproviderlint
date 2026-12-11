@@ -2,6 +2,7 @@
 
 - `AZM004`: a state migration's file is now named for its versions alone, as in `v0_to_v1.go` - set `resource-prefix: true` to keep the resource's name in front ([#199](https://github.com/katbyte/azproviderlint/pull/199))
 - `AZS015`: `line-break` can now be set for `functions`, `actions`, `ephemeral-resources` and `list-resources` on their own - `resources` no longer covers them ([#198](https://github.com/katbyte/azproviderlint/pull/198))
+- `AZS010`: can now want `Description`, `MarkdownDescription` or both, and look in some places only, with a fix ([#231](https://github.com/katbyte/azproviderlint/pull/231))
 
 ## v0.20.0 (2026-12-02)
 
