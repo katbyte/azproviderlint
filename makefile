@@ -16,9 +16,9 @@ GOLANGCI_LINT=$(TOOLS_BIN)/golangci-lint
 # downloaded from their github releases at the versions here, yamllint is python installed into a repo-local venv from .tools/checksums-python.txt.
 # every download is checked against a hash kept in the repo and is not used when it differs. to upgrade one: change its version, run
 # `make tool-checksums`, commit both - without the second step the next build stops. all rebuild when this makefile changes.
-SHELLCHECK_VERSION=v0.11.0
-TYPOS_VERSION=v1.50.1
-ZIZMOR_VERSION=v1.30.1
+SHELLCHECK_VERSION=v0.12.0
+TYPOS_VERSION=v1.53.0
+ZIZMOR_VERSION=v1.33.1
 SHELLCHECK=$(TOOLS_BIN)/shellcheck
 TYPOS=$(TOOLS_BIN)/typos
 YAMLLINT=$(TOOLS_BIN)/yamllint
